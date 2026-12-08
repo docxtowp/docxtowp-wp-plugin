@@ -24,6 +24,7 @@ $preview = (string) file_get_contents( $root . '/admin/preview-page.php' );
 $upload  = (string) file_get_contents( $root . '/admin/upload-page.php' );
 $upgrade = (string) file_get_contents( $root . '/admin/upgrade-page.php' );
 $js      = (string) file_get_contents( $root . '/assets/admin-v2.js' );
+$css     = (string) file_get_contents( $root . '/assets/admin.css' );
 $readme  = (string) file_get_contents( $root . '/readme.txt' );
 
 $pass = 0;
@@ -112,8 +113,12 @@ echo "\nThe review ask\n\n";
 
 check( 'success card waits for a few imports', str_contains( $preview, "\$dtpost_done >= 3 && ! dtpost_notice_dismissed( 'review' )" ) );
 check( 'same key as the existing notice, so one ask', str_contains( $preview, 'data-dtpost-notice="review"' ) && str_contains( $main, "'review' => 5" ) );
-check( 'the notice stays off the screen that has the card', str_contains( $notices, "'review' === \$key && \$on_success_screen" ) );
+check( 'no top notice on the screen that has the cards', str_contains( $notices, "if (\$on_success_screen) {\n\t\treturn;" ) || str_contains( $notices, "if (\$on_success_screen) {\r\n\t\treturn;" ) );
 check( 'the link and No thanks both end the ask', 2 === substr_count( $preview, 'data-dtpost-dismiss' ) );
+check( 'success screen: notices land above the cards, not inside one', str_contains( $preview, '<hr class="wp-header-end">' ) );
+check( 'other plugins\' notices are removed on DocxToWP screens only', str_contains( $main, "add_action('in_admin_header', 'dtpost_hide_foreign_notices', 1000)" ) && str_contains( $main, "'docxtowp' !== \$page && !str_starts_with(\$page, 'dtpost-')" ) );
+check( 'our own notices are kept', str_contains( $main, "str_starts_with(\$fn, 'dtpost_') || str_starts_with(\$fn, 'DTPost_')" ) && str_contains( $main, 'if (!dtpost_is_own_callback($callback[\'function\']))' ) );
+check( 'success screen: result and check side by side, as in Pro', str_contains( $preview, 'dtpost-success-row' ) && str_contains( $css, '.dtpost-success-row {' ) );
 check( 'the script handles them and records it', str_contains( $js, "closest('[data-dtpost-dismiss]')" ) && str_contains( $js, 'remember(card)' ) );
 check( 'still records the × on an ordinary notice', str_contains( $js, "closest('.notice-dismiss')" ) && str_contains( $js, 'remember(notice)' ) );
 check( 'it asks for an honest review and offers nothing for it', str_contains( $preview, 'short honest review' ) && 0 === preg_match( '/discount|coupon|free month/i', substr( $preview, (int) strpos( $preview, 'The review ask' ), 900 ) ) );
