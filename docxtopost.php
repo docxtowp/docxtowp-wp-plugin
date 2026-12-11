@@ -3,7 +3,7 @@
  * Plugin Name:       DocxToWP – Import Word (DOCX) & Markdown to Posts, Pages & Custom Post Types
  * Plugin URI:        https://docxtowp.com
  * Description:       Import Word (.docx) and Markdown files into WordPress posts, pages and custom post types with preserved formatting. Upload, preview, and publish, no copy-paste needed.
- * Version:           1.5.3
+ * Version:           1.5.4
  * Author:            Nagaraj
  * Author URI:        https://twitter.com/Nagaraj_Dev143
  * License:           GPL-2.0+
@@ -30,7 +30,7 @@ if (defined('DTPOST_VERSION')) {
 	return;
 }
 
-define('DTPOST_VERSION', '1.5.3');
+define('DTPOST_VERSION', '1.5.4');
 define('DTPOST_PLUGIN_FILE', __FILE__);
 define('DTPOST_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('DTPOST_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -77,6 +77,7 @@ require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-markdown.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-blocks.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-publisher.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-seo-check.php';
+require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-releases.php';
 
 // Activation / deactivation / uninstall.
 register_activation_hook(DTPOST_PLUGIN_FILE, 'dtpost_activate');
@@ -160,6 +161,376 @@ function dtpost_use_block_format(string $post_type): bool
 }
 
 /**
+ * The DocxToWP screen being shown, or '' on every other admin screen.
+ */
+function dtpost_current_page(): string
+{
+	$page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	return ('docxtowp' === $page || str_starts_with($page, 'dtpost-')) ? $page : '';
+}
+
+// One header and one footer on every DocxToWP screen (1.5.4). After the notice
+// filter at 1000, so it is never mistaken for a notice and moved.
+add_action('in_admin_header', 'dtpost_render_top_bar', 1001);
+add_action('in_admin_footer', 'dtpost_render_footer');
+add_filter('admin_footer_text', 'dtpost_footer_text', 20);
+add_filter('update_footer', 'dtpost_footer_version', 20);
+add_filter('admin_body_class', 'dtpost_admin_body_class');
+add_action('admin_head', 'dtpost_menu_pill_style');
+
+/**
+ * Styles the "Pro" pill on the Bulk Import menu item. Printed on every admin
+ * screen, because the menu is on every admin screen and admin.css loads only
+ * on DocxToWP's own. A few lines, so inline rather than another file request.
+ */
+function dtpost_menu_pill_style(): void
+{
+	echo '<style id="dtpost-menu-pill">#adminmenu .dtpost-menu-pro{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;background:#2271b1;color:#fff;font-size:10px;font-weight:600;line-height:17px;vertical-align:1px}</style>' . "\n";
+}
+
+/**
+ * Marks DocxToWP screens on <body>, so their page background and footer space
+ * can differ without touching any other admin screen.
+ *
+ * @param string $classes Space-separated classes WordPress already set.
+ */
+function dtpost_admin_body_class($classes): string
+{
+	return '' === dtpost_current_page() ? (string) $classes : $classes . ' dtpost-admin';
+}
+
+/**
+ * The header: a brand banner with the version and Upgrade, then a row of tabs
+ * with the Pro pill and Feature request. It scrolls away with the page (the
+ * owner tried a sticky tab row and removed it, 8 Dec 2026).
+ *
+ * Replaces the per-screen Upgrade and review links of 1.4.x, which had to be
+ * pasted into each page and drifted. The review link moved to the footer.
+ */
+function dtpost_render_top_bar(): void
+{
+	$page = dtpost_current_page();
+	if ('' === $page) {
+		return;
+	}
+
+	// The preview is a step of an import, so the Import tab stays lit there.
+	$active = 'dtpost-preview' === $page ? 'docxtowp' : $page;
+	$unseen = 'dtpost-whats-new' !== $page && DTPost_Releases::unseen(get_current_user_id());
+	$user = wp_get_current_user();
+
+	$tabs = array(
+		'docxtowp' => array('label' => __('Import', 'docxtowp')),
+		'dtpost-bulk' => array('label' => __('Bulk Import', 'docxtowp'), 'pro' => true),
+	);
+	if (current_user_can('manage_options')) {
+		$tabs['dtpost-settings'] = array('label' => __('Settings', 'docxtowp'));
+	}
+	$tabs['dtpost-whats-new'] = array('label' => __('What’s New', 'docxtowp'), 'dot' => $unseen);
+	$tabs['dtpost-more-tools'] = array('label' => __('More Tools', 'docxtowp'));
+	$tabs['dtpost-upgrade'] = array('label' => __('Free vs Pro', 'docxtowp'), 'accent' => true);
+
+	$pro_count = DTPost_Releases::pro_feature_count();
+?>
+	<div class="dtpost-hdr">
+		<a class="dtpost-hdr__brand" href="<?php echo esc_url(admin_url('admin.php?page=docxtowp')); ?>">
+			<?php dtpost_logo_mark(40); ?>
+			<span class="dtpost-hdr__name">DocxToWP</span>
+		</a>
+		<div class="dtpost-hdr__meta">
+			<span class="dtpost-hdr__version">
+				<?php
+				/* translators: %s: plugin version number */
+				echo esc_html(sprintf(__('DocxToWP v%s', 'docxtowp'), DTPOST_VERSION));
+				?>
+				<a href="<?php echo esc_url(admin_url('admin.php?page=dtpost-upgrade')); ?>"><?php esc_html_e('Free version', 'docxtowp'); ?></a>
+			</span>
+			<a class="dtpost-hdr__upgrade" href="<?php echo esc_url(dtpost_pro_url('header')); ?>" target="_blank" rel="noopener">
+				<?php esc_html_e('Upgrade to Pro', 'docxtowp'); ?>
+			</a>
+		</div>
+	</div>
+
+	<nav class="dtpost-tabs" aria-label="<?php esc_attr_e('DocxToWP screens', 'docxtowp'); ?>">
+		<div class="dtpost-tabs__list">
+			<?php foreach ($tabs as $slug => $tab) : ?>
+				<a href="<?php echo esc_url(admin_url('admin.php?page=' . $slug)); ?>"
+					class="dtpost-tabs__tab<?php echo $active === $slug ? ' is-active' : ''; ?><?php echo !empty($tab['accent']) ? ' is-accent' : ''; ?>"
+					<?php echo $active === $slug ? 'aria-current="page"' : ''; ?>>
+					<?php echo esc_html($tab['label']); ?>
+					<?php if (!empty($tab['pro'])) : ?>
+						<span class="dtpost-pro-label"><?php esc_html_e('Pro', 'docxtowp'); ?></span>
+					<?php endif; ?>
+					<?php if (!empty($tab['dot'])) : ?>
+						<span class="dtpost-tabs__dot" title="<?php esc_attr_e('New release notes', 'docxtowp'); ?>"></span>
+						<span class="screen-reader-text"><?php esc_html_e('(unread)', 'docxtowp'); ?></span>
+					<?php endif; ?>
+				</a>
+			<?php endforeach; ?>
+		</div>
+
+		<div class="dtpost-tabs__actions">
+			<?php if ($pro_count > 0) : ?>
+				<a class="dtpost-pro-pill" href="<?php echo esc_url(admin_url('admin.php?page=dtpost-whats-new#dtpost-new-in-pro')); ?>">
+					<?php dtpost_sparkle_icon(); ?>
+					<?php
+					/* translators: %d: number of recent Pro features */
+					echo esc_html(sprintf(_n('%d new Pro feature', '%d new Pro features', $pro_count, 'docxtowp'), $pro_count));
+					?>
+				</a>
+			<?php endif; ?>
+			<button type="button" class="dtpost-tabs__request" data-dtpost-open="dtpost-feature-request" aria-haspopup="dialog">
+				<span class="dashicons dashicons-lightbulb" aria-hidden="true"></span>
+				<?php esc_html_e('Feature request', 'docxtowp'); ?>
+			</button>
+		</div>
+	</nav>
+
+	<dialog class="dtpost-modal" id="dtpost-feature-request" aria-labelledby="dtpost-fr-title">
+		<form class="dtpost-fr" novalidate>
+			<div class="dtpost-modal__head">
+				<h2 id="dtpost-fr-title"><?php esc_html_e('Request a feature', 'docxtowp'); ?></h2>
+				<button type="button" class="dtpost-modal__close" data-dtpost-close aria-label="<?php esc_attr_e('Close', 'docxtowp'); ?>">
+					<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
+				</button>
+			</div>
+
+			<div class="dtpost-modal__body">
+				<p class="dtpost-modal__lead"><?php esc_html_e('What would make DocxToWP more useful to you? Every request is read by the developer, and you get a copy by email.', 'docxtowp'); ?></p>
+
+				<div class="dtpost-field-row">
+					<p class="dtpost-field">
+						<label for="dtpost-fr-name"><?php esc_html_e('Name', 'docxtowp'); ?></label>
+						<input type="text" id="dtpost-fr-name" name="name" maxlength="100" autocomplete="name" value="<?php echo esc_attr($user->display_name); ?>">
+					</p>
+					<p class="dtpost-field">
+						<label for="dtpost-fr-email"><?php esc_html_e('Email', 'docxtowp'); ?></label>
+						<input type="email" id="dtpost-fr-email" name="email" required autocomplete="email" value="<?php echo esc_attr($user->user_email); ?>">
+					</p>
+				</div>
+				<p class="dtpost-field">
+					<label for="dtpost-fr-request"><?php esc_html_e('Your idea', 'docxtowp'); ?></label>
+					<textarea id="dtpost-fr-request" name="request" rows="5" maxlength="2000" required
+						placeholder="<?php esc_attr_e('What should DocxToWP do, and what would it save you?', 'docxtowp'); ?>"></textarea>
+				</p>
+				<input type="text" name="website" class="dtpost-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+				<p class="dtpost-modal__note">
+					<?php
+					printf(
+						/* translators: %s: link to the docxtowp.com privacy policy */
+						esc_html__('Sent to docxtowp.com only when you click Send. %s', 'docxtowp'),
+						'<a href="https://docxtowp.com/privacy" target="_blank" rel="noopener">' . esc_html__('Privacy policy', 'docxtowp') . '</a>'
+					);
+					?>
+				</p>
+			</div>
+
+			<div class="dtpost-modal__foot">
+				<span class="dtpost-form-msg" role="status" aria-live="polite"></span>
+				<button type="button" class="button" data-dtpost-close><?php esc_html_e('Cancel', 'docxtowp'); ?></button>
+				<button type="submit" class="button button-primary"><?php esc_html_e('Send request', 'docxtowp'); ?></button>
+			</div>
+		</form>
+
+		<div class="dtpost-modal__done" hidden>
+			<span class="dtpost-modal__done-icon dashicons dashicons-yes-alt" aria-hidden="true"></span>
+			<h2><?php esc_html_e('Thanks, your request is in', 'docxtowp'); ?></h2>
+			<p><?php esc_html_e('A copy is on its way to your inbox. Replying to it reaches the developer directly.', 'docxtowp'); ?></p>
+			<button type="button" class="button button-primary" data-dtpost-close><?php esc_html_e('Close', 'docxtowp'); ?></button>
+		</div>
+	</dialog>
+<?php
+}
+
+/**
+ * The Knowledgebase card: help articles on docxtowp.com behind View details,
+ * and a footer row that stays visible when the list is closed.
+ *
+ * @param string $id   Unique id for this card on the page.
+ * @param bool   $open Whether the list starts open.
+ */
+function dtpost_render_knowledgebase(string $id = 'dtpost-kb', bool $open = false): void
+{
+	$list_id = $id . '-list';
+?>
+	<section class="dtpost-card dtpost-kb">
+		<div class="dtpost-kb__head">
+			<h2 class="dtpost-kb__title">
+				<span class="dashicons dashicons-book" aria-hidden="true"></span>
+				<?php esc_html_e('Knowledgebase', 'docxtowp'); ?>
+			</h2>
+			<button type="button" class="dtpost-toggle" aria-expanded="<?php echo $open ? 'true' : 'false'; ?>" aria-controls="<?php echo esc_attr($list_id); ?>" data-dtpost-toggle>
+				<span class="dtpost-toggle__more"><?php esc_html_e('View details', 'docxtowp'); ?></span>
+				<span class="dtpost-toggle__less"><?php esc_html_e('Hide details', 'docxtowp'); ?></span>
+				<span class="dtpost-toggle__chevron" aria-hidden="true"></span>
+			</button>
+		</div>
+
+		<ul class="dtpost-kb__list" id="<?php echo esc_attr($list_id); ?>" <?php echo $open ? '' : 'hidden'; ?>>
+			<?php
+			// Tagged so visits from the plugin's help links show up separately
+			// in analytics, with the screen they were clicked on.
+			$utm = array(
+				'utm_source' => 'wporg-plugin',
+				'utm_medium' => 'knowledgebase',
+				'utm_campaign' => 'free-plugin-help',
+				'utm_content' => sanitize_key(str_replace('dtpost-kb-', '', $id)),
+			);
+			foreach (DTPost_Releases::knowledgebase() as $post) :
+				?>
+				<li><a href="<?php echo esc_url(add_query_arg($utm, $post['url'])); ?>" target="_blank" rel="noopener"><?php echo esc_html($post['title']); ?></a></li>
+			<?php endforeach; ?>
+		</ul>
+
+		<div class="dtpost-kb__foot">
+			<span>
+				<?php esc_html_e('Still have questions?', 'docxtowp'); ?>
+				<a href="https://wordpress.org/support/plugin/docxtowp/" target="_blank" rel="noopener"><?php esc_html_e('Ask in the support forum', 'docxtowp'); ?></a>
+			</span>
+			<span class="dtpost-kb__actions">
+				<a class="dtpost-kb__docs" href="https://docxtowp.com/docs" target="_blank" rel="noopener"><?php esc_html_e('View documentation', 'docxtowp'); ?> &rarr;</a>
+				<?php dtpost_social_links(); ?>
+			</span>
+		</div>
+	</section>
+<?php
+}
+
+/**
+ * DocxToWP's email and social accounts as a row of icon links, the same
+ * accounts as the docxtowp.com footer (siteConfig.links in lib/seo.ts).
+ */
+function dtpost_social_links(): void
+{
+	$links = array(
+		array(
+			'label' => __('Email support@docxtowp.com', 'docxtowp'),
+			'url' => 'mailto:support@docxtowp.com',
+			'svg' => '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+		),
+		array(
+			'label' => __('DocxToWP on YouTube', 'docxtowp'),
+			'url' => 'https://www.youtube.com/@docxtowp',
+			'svg' => '<path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/>',
+		),
+		array(
+			'label' => __('DocxToWP on Instagram', 'docxtowp'),
+			'url' => 'https://www.instagram.com/docxtowp/',
+			'svg' => '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/>',
+		),
+	);
+
+	$allowed = array(
+		'svg' => array('viewbox' => true, 'width' => true, 'height' => true, 'aria-hidden' => true, 'focusable' => true),
+		'path' => array('d' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true, 'stroke-linejoin' => true),
+		'rect' => array('x' => true, 'y' => true, 'width' => true, 'height' => true, 'rx' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true),
+		'circle' => array('cx' => true, 'cy' => true, 'r' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true),
+	);
+?>
+	<span class="dtpost-social">
+		<?php foreach ($links as $link) : ?>
+			<?php $mail = str_starts_with($link['url'], 'mailto:'); ?>
+			<a class="dtpost-social__link" href="<?php echo esc_url($link['url']); ?>"
+				<?php echo $mail ? '' : 'target="_blank" rel="noopener"'; ?>
+				aria-label="<?php echo esc_attr($link['label']); ?>" title="<?php echo esc_attr($link['label']); ?>">
+				<?php echo wp_kses('<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">' . $link['svg'] . '</svg>', $allowed); ?>
+			</a>
+		<?php endforeach; ?>
+	</span>
+<?php
+}
+
+/** A four-point sparkle, for the "new Pro features" pill. */
+function dtpost_sparkle_icon(): void
+{
+	echo '<svg class="dtpost-sparkle" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8Z"/></svg>';
+}
+
+/**
+ * The DocxToWP mark: a document-shaped D with a folded corner. Inline, so it
+ * costs no request and takes the screen's size.
+ *
+ * @param int $size Width and height in pixels.
+ */
+function dtpost_logo_mark(int $size): void
+{
+	$id = 'dtpost-mark-' . wp_unique_id();
+?>
+	<svg class="dtpost-logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="<?php echo (int) $size; ?>" height="<?php echo (int) $size; ?>" aria-hidden="true" focusable="false"><defs><linearGradient id="<?php echo esc_attr($id); ?>" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a8fd3"/><stop offset="1" stop-color="#16507f"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#<?php echo esc_attr($id); ?>)"/><path fill-rule="evenodd" fill="#fff" d="M25 12H33C45.2 12 53 20.9 53 32S45.2 52 33 52H17V20ZM24.5 19.5H32.5C40 19.5 45.5 24.6 45.5 32S40 44.5 32.5 44.5H24.5Z"/><path d="M17 20L25 12V17.5A2.5 2.5 0 0 1 22.5 20Z" fill="#f0a32a"/><rect x="28.5" y="26.5" width="11" height="2.8" rx="1.4" fill="#fff"/><rect x="28.5" y="31.2" width="8.5" height="2.8" rx="1.4" fill="#fff" fill-opacity=".85"/><rect x="28.5" y="35.9" width="10" height="2.8" rx="1.4" fill="#fff" fill-opacity=".7"/></svg>
+<?php
+}
+
+/**
+ * The footer on DocxToWP screens: links, Compare Free vs Pro, and one line on
+ * what Pro adds. Printed inside #wpfooter; WordPress's own two lines are
+ * emptied on these screens by the filters below. Every other admin screen keeps
+ * WordPress's footer exactly as it was.
+ */
+function dtpost_render_footer(): void
+{
+	if ('' === dtpost_current_page()) {
+		return;
+	}
+
+	$links = array(
+		array(__('Documentation', 'docxtowp'), 'https://docxtowp.com/docs', ''),
+		array(__('Support', 'docxtowp'), 'https://wordpress.org/support/plugin/docxtowp/', ''),
+		array(__('Changelog', 'docxtowp'), 'https://docxtowp.com/changelog', ''),
+		array(__('Sponsor', 'docxtowp'), 'https://docxtowp.com/sponsor', 'sponsor'),
+		array(__('Leave a review', 'docxtowp'), 'https://wordpress.org/support/plugin/docxtowp/reviews/#new-post', ''),
+	);
+?>
+	<div class="dtpost-foot">
+		<nav class="dtpost-foot__links" aria-label="<?php esc_attr_e('DocxToWP links', 'docxtowp'); ?>">
+			<span class="dtpost-foot__brand">
+				<?php dtpost_logo_mark(20); ?>
+				<span>DocxTo<span class="dtpost-foot__wp">WP</span></span>
+			</span>
+			<?php foreach ($links as $link) : ?>
+				<span class="dtpost-foot__sep" aria-hidden="true">·</span>
+				<a href="<?php echo esc_url($link[1]); ?>" target="_blank" rel="noopener">
+					<?php if ('sponsor' === $link[2]) : ?><span class="dtpost-foot__heart" aria-hidden="true">♥</span><?php endif; ?>
+					<?php echo esc_html($link[0]); ?>
+				</a>
+			<?php endforeach; ?>
+			<span class="dtpost-foot__sep" aria-hidden="true">·</span>
+			<?php dtpost_social_links(); ?>
+		</nav>
+
+		<a class="dtpost-foot__compare" href="<?php echo esc_url(admin_url('admin.php?page=dtpost-upgrade')); ?>">
+			<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4v16" stroke="currentColor" stroke-width="2"/></svg>
+			<?php esc_html_e('Compare Free vs Pro', 'docxtowp'); ?>
+		</a>
+		<p class="dtpost-foot__note">
+			<?php esc_html_e('See what the free plugin does on its own, and when Pro adds bulk import, Yoast SEO and Rank Math fields, Elementor layouts and AI agents.', 'docxtowp'); ?>
+		</p>
+	</div>
+<?php
+}
+
+/**
+ * Empties "Thank you for creating with WordPress" on DocxToWP screens, where
+ * dtpost_render_footer() takes its place.
+ *
+ * @param string $text WordPress's footer text.
+ */
+function dtpost_footer_text($text): string
+{
+	return '' === dtpost_current_page() ? (string) $text : '';
+}
+
+/**
+ * Empties WordPress's version line on DocxToWP screens.
+ *
+ * @param string $text WordPress's version text.
+ */
+function dtpost_footer_version($text): string
+{
+	return '' === dtpost_current_page() ? (string) $text : '';
+}
+
+/**
  * Builds a link to the Pro site, tagged with where in the plugin it was clicked.
  *
  * Without the campaign parameters there is no way to tell a sale that came
@@ -168,45 +539,6 @@ function dtpost_use_block_format(string $post_type): bool
  *
  * @param string $placement Short slug for the spot the link sits in.
  */
-/**
- * Upgrade and review links, for the header row of an admin screen.
- *
- * Shared rather than pasted into each page: there are three screens that want
- * this row, and three copies is three places for the review URL to go stale.
- *
- * Both links already existed elsewhere and both were easy to miss. Pro was a
- * sidebar card that falls below the fold on a short window, and the review ask
- * was a one-time dismissible notice, so anyone who swiped it away had nowhere
- * to go back to it. This row is on screen the moment the page loads.
- *
- * The review link is deliberately the quieter of the two. Asking for a review
- * is a favour, and styling it as loudly as the thing that makes money reads
- * badly.
- *
- * @param string $placement utm_medium for the Pro link, so the source screen
- *                          is distinguishable in analytics.
- */
-function dtpost_header_actions(string $placement): void
-{
-?>
-	<div class="dtpost-page-title__actions">
-		<a class="dtpost-header-link dtpost-header-link--pro"
-			href="<?php echo esc_url(dtpost_pro_url($placement)); ?>"
-			target="_blank" rel="noopener">
-			<span class="dtpost-header-link__badge"><?php esc_html_e('Pro', 'docxtowp'); ?></span>
-			<?php esc_html_e('Upgrade', 'docxtowp'); ?>
-		</a>
-
-		<a class="dtpost-header-link"
-			href="https://wordpress.org/support/plugin/docxtowp/reviews/#new-post"
-			target="_blank" rel="noopener noreferrer">
-			<span class="dashicons dashicons-star-filled" aria-hidden="true"></span>
-			<?php esc_html_e('Leave a review', 'docxtowp'); ?>
-		</a>
-	</div>
-<?php
-}
-
 function dtpost_pro_url(string $placement = 'plugin'): string
 {
 	return add_query_arg(
@@ -518,7 +850,127 @@ add_action('wp_ajax_dtpost_clear_temp', 'dtpost_ajax_clear_temp');
 add_action('wp_ajax_dtpost_dismiss_notice', 'dtpost_ajax_dismiss_notice');
 add_action('wp_ajax_dtpost_trash_post', 'dtpost_ajax_trash_post');
 add_action('wp_ajax_dtpost_seo_check', 'dtpost_ajax_seo_check');
+add_action('wp_ajax_dtpost_notify_signup', 'dtpost_ajax_notify_signup');
+add_action('wp_ajax_dtpost_feature_request', 'dtpost_ajax_feature_request');
 
+/**
+ * Sends one form to docxtowp.com and answers the browser for it (1.5.4).
+ *
+ * The only two times the plugin itself contacts docxtowp.com: Get release news
+ * and Feature request, each only on its button. Neither sends the site address
+ * or any usage data. Each send is described in the readme's External services
+ * section, so keep the two in step. Ends the request (wp_send_json_*) on error.
+ *
+ * @param string $path Route on docxtowp.com, such as /api/notify/signup.
+ * @param array  $body JSON body.
+ */
+function dtpost_send_to_site(string $path, array $body): void
+{
+	$body['source'] = 'free';
+	$body['plugin_version'] = DTPOST_VERSION;
+
+	$response = wp_remote_post(
+		'https://docxtowp.com' . $path,
+		array(
+			'timeout' => 10,
+			'headers' => array('Content-Type' => 'application/json'),
+			'body' => wp_json_encode($body),
+			'data_format' => 'body',
+		)
+	);
+
+	if (is_wp_error($response)) {
+		wp_send_json_error(array('message' => __('Could not reach docxtowp.com. Try again later.', 'docxtowp')));
+	}
+
+	$code = (int) wp_remote_retrieve_response_code($response);
+	if (429 === $code) {
+		wp_send_json_error(array('message' => __('Too many messages from this site for now. Try again in an hour.', 'docxtowp')));
+	}
+	if ($code < 200 || $code >= 300) {
+		wp_send_json_error(array('message' => __('That did not go through. Try again later.', 'docxtowp')));
+	}
+}
+
+/** Nonce and capability, shared by the two forms that reach docxtowp.com. */
+function dtpost_check_site_form(): void
+{
+	check_ajax_referer('dtpost_nonce', 'nonce');
+
+	if (!current_user_can('upload_files')) {
+		wp_send_json_error(array('message' => __('You are not allowed to do this.', 'docxtowp')));
+	}
+}
+
+/**
+ * AJAX: Get release news, on the What's New screen.
+ *
+ * One sign-up for every release: an email when a new version is out, with what
+ * changed and what is coming next. The address is kept in this user's meta so
+ * the form can show it is done.
+ */
+function dtpost_ajax_notify_signup(): void
+{
+	dtpost_check_site_form();
+
+	$email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+	$trap = isset($_POST['website']) ? sanitize_text_field(wp_unslash($_POST['website'])) : '';
+
+	if (!is_email($email)) {
+		wp_send_json_error(array('message' => __('Enter a valid email address.', 'docxtowp')));
+	}
+
+	/* translators: %s: email address */
+	$done = sprintf(__('Done. Release news goes to %s.', 'docxtowp'), $email);
+	$user_id = get_current_user_id();
+
+	// A filled-in hidden field is a form-filling bot, not a person: it is told
+	// it worked and nothing is sent. The same address twice is not sent again.
+	if ('' !== $trap || strtolower(DTPost_Releases::subscribed($user_id)) === strtolower($email)) {
+		wp_send_json_success(array('message' => $done));
+	}
+
+	dtpost_send_to_site('/api/notify/signup', array('email' => $email));
+	update_user_meta($user_id, DTPost_Releases::NOTIFY_META, $email);
+
+	wp_send_json_success(array('message' => $done));
+}
+
+/**
+ * AJAX: Feature request, from the header on every DocxToWP screen.
+ *
+ * docxtowp.com emails the request to the developer, with the sender as the
+ * reply-to address, and sends the sender a copy.
+ */
+function dtpost_ajax_feature_request(): void
+{
+	dtpost_check_site_form();
+
+	$name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
+	$email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+	$request = isset($_POST['request']) ? sanitize_textarea_field(wp_unslash($_POST['request'])) : '';
+	$trap = isset($_POST['website']) ? sanitize_text_field(wp_unslash($_POST['website'])) : '';
+
+	if (!is_email($email)) {
+		wp_send_json_error(array('message' => __('Enter a valid email address.', 'docxtowp')));
+	}
+	if (mb_strlen(trim($request)) < 10) {
+		wp_send_json_error(array('message' => __('Tell me a little more about the idea.', 'docxtowp')));
+	}
+
+	if ('' === $trap) {
+		dtpost_send_to_site(
+			'/api/notify/feature-request',
+			array(
+				'name' => mb_substr($name, 0, 100),
+				'email' => $email,
+				'request' => mb_substr($request, 0, 2000),
+			)
+		);
+	}
+
+	wp_send_json_success(array('message' => __('Thanks, your request is in.', 'docxtowp')));
+}
 /**
  * AJAX: move a just-imported post to the trash.
  *
@@ -1055,12 +1507,14 @@ function dtpost_register_admin_menu(): void
 
 	// Named for the feature rather than filed under a generic "Upgrade",
 	// because "Bulk Import" is what someone with a folder of documents is
-	// actually looking for. The "(Pro)" suffix is what stops that being a
-	// promise the free plugin does not keep, see admin/bulk-page.php.
+	// actually looking for. The "Pro" pill (1.5.4; "(Pro)" text before that) is
+	// what stops that being a promise the free plugin does not keep, see
+	// admin/bulk-page.php and RELEASE.md. WordPress prints menu titles as HTML,
+	// as core does for its own update counts.
 	add_submenu_page(
 		'docxtowp',
 		__('Bulk Import', 'docxtowp'),
-		__('Bulk Import (Pro)', 'docxtowp'),
+		esc_html__('Bulk Import', 'docxtowp') . ' <span class="dtpost-menu-pro">' . esc_html__('Pro', 'docxtowp') . '</span>',
 		'upload_files',
 		'dtpost-bulk',
 		'dtpost_render_bulk_page'
@@ -1082,6 +1536,15 @@ function dtpost_register_admin_menu(): void
 		'upload_files',
 		'dtpost-upgrade',
 		'dtpost_render_upgrade_page'
+	);
+
+	add_submenu_page(
+		'docxtowp',
+		__('What’s New', 'docxtowp'),
+		__('What’s New', 'docxtowp'),
+		'upload_files',
+		'dtpost-whats-new',
+		'dtpost_render_whats_new_page'
 	);
 
 	add_submenu_page(
@@ -1170,6 +1633,11 @@ function dtpost_enqueue_admin_assets(string $hook): void
 				/* translators: %d: number of files dropped at once */
 				'multi_files' => __('You dropped %d files. The free plugin converts one document at a time, so only the first one was added. DocxToWP Pro imports up to 100 in one run.', 'docxtowp'),
 				'multi_files_link' => __('See bulk import', 'docxtowp'),
+				'notify_sending' => __('Sending…', 'docxtowp'),
+				'notify_bad_email' => __('Enter a valid email address.', 'docxtowp'),
+				'request_too_short' => __('Tell me a little more about the idea.', 'docxtowp'),
+				'file_docx' => __('Word document', 'docxtowp'),
+				'file_md' => __('Markdown', 'docxtowp'),
 			),
 			'bulk_url' => admin_url('admin.php?page=dtpost-bulk'),
 		)
@@ -1215,6 +1683,14 @@ function dtpost_render_upgrade_page(): void
 function dtpost_render_more_tools_page(): void
 {
 	include DTPOST_PLUGIN_DIR . 'admin/more-tools-page.php';
+}
+
+/**
+ * Render the What's New page (1.5.4). Opening it clears the dot in the header.
+ */
+function dtpost_render_whats_new_page(): void
+{
+	require DTPOST_PLUGIN_DIR . 'admin/whats-new-page.php';
 }
 
 /**

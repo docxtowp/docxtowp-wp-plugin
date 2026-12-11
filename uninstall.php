@@ -22,10 +22,13 @@ foreach ( $options as $option ) {
 	delete_option( $option );
 }
 
-// Remove per-user state: the conversion counter and dismissed notices.
+// Remove per-user state: the conversion counter, dismissed notices, the last
+// release notes opened and the Get notified sign-ups (1.5.4).
 if ( function_exists( 'delete_metadata' ) ) {
 	delete_metadata( 'user', 0, 'dtpost_conversion_count', '', true );
 	delete_metadata( 'user', 0, 'dtpost_dismissed_notices', '', true );
+	delete_metadata( 'user', 0, 'dtpost_seen_release', '', true );
+	delete_metadata( 'user', 0, 'dtpost_notify_signups', '', true );
 }
 
 // Remove temp directory, use wp_upload_dir() for dynamic path.

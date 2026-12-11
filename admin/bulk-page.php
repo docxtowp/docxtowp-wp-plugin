@@ -60,7 +60,6 @@ $capabilities = array(
 
 	<div class="dtpost-page-title">
 		<h1><?php esc_html_e( 'Bulk Import', 'docxtowp' ); ?></h1>
-		<?php dtpost_header_actions( 'header-bulk' ); ?>
 	</div>
 
 	<div class="dtpost-pro-banner">

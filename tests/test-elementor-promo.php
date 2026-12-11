@@ -101,7 +101,7 @@ check( 'this plugin writes no Elementor layout: nothing locked', ! str_contains(
 
 echo "\nWhere it appears\n\n";
 
-check( 'upload screen calls it', str_contains( $upload, "dtpost_render_elementor_promo( 'upload'" ) );
+check( 'upload screen no longer shows it (removed in 1.5.4)', ! str_contains( $upload, 'dtpost_render_elementor_promo(' ) && ! str_contains( $upload, 'dtpost_render_layout_promo(' ) );
 check( 'preview screen: Elementor banner replaces the layout banner', 1 === preg_match( "/if \( dtpost_elementor_active\(\) \) \{\s*dtpost_render_elementor_promo\( 'preview'.*?\} elseif .*?dtpost_render_layout_promo\( 'preview'/s", $preview ) );
 check( 'success screen: Elementor card replaces the bulk card', 1 === preg_match( '/if \( dtpost_elementor_active\(\) \) : \?>.*?Editing this in Elementor.*?<\?php else : \?>.*?dtpost-followup--pro.*?<\?php endif; \?>/s', $preview ) );
 check( 'Upgrade screen: a pillar and a comparison row', str_contains( $upgrade, 'Import straight into Elementor' ) && str_contains( $upgrade, 'Containers and separate widgets' ) );

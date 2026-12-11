@@ -548,6 +548,10 @@ feature, with a link. `scratchpad/test-pages.php` asserts that mechanically,
 failing the build if `<form>`, `<input>`, `disabled` or a dropzone class ever
 appears on either informational page.
 
+Since 1.5.4 the "(Pro)" text is a blue **Pro** pill after "Bulk Import" (styled
+by `dtpost_menu_pill_style()` on every admin screen); it still says Pro, which is
+the point of the next paragraph.
+
 The menu label is **"Bulk Import (Pro)"**, not "Bulk Import". The feature name
 is what makes it findable, someone with a folder of documents is looking for
 those two words, not for "Upgrade", and the suffix is what stops it being a

@@ -69,6 +69,31 @@
 			errBox.style.display = 'block';
 		}
 
+		/* Convert & Preview stays disabled until the open tab has a document:
+		   a file chosen, a link typed or a Media Library document picked
+		   (1.5.4). `uploading` keeps it disabled while a request runs. */
+		var uploading = false;
+
+		function hasDocument() {
+			if (typeof activeSource === 'undefined') return false;
+			if (activeSource === 'file') {
+				return !!(docxInput && docxInput.files && docxInput.files[0]);
+			}
+			if (activeSource === 'media') {
+				var m = qs('#dtpost_media_id');
+				return !!(m && m.value);
+			}
+			if (activeSource === 'google') {
+				var g = qs('#dtpost_google_link');
+				return !!(g && g.value.trim());
+			}
+			return false;
+		}
+
+		function updateCta() {
+			if (uploadBtn) uploadBtn.disabled = uploading || !hasDocument();
+		}
+
 		/* Drag-drop */
 		if (docxDrop) {
 			['dragenter','dragover'].forEach(function(e) {
@@ -110,11 +135,51 @@
 			try { var dt = new DataTransfer(); dt.items.add(file); docxInput.files = dt.files; } catch(e) {}
 			if (docxDrop)  docxDrop.classList.add('dtpost-has-file');
 			if (docxName)  docxName.textContent = file.name;
+			showDocxCard(file, ext);
+			updateCta();
 		}
+
+		/* The chosen file as a card: type, name, size and Remove (1.5.4). */
+		var docxCard   = qs('#dtpost-docx-card');
+		var docxType   = qs('#dtpost-docx-type');
+		var docxMeta   = qs('#dtpost-docx-meta');
+		var docxRemove = qs('#dtpost-docx-remove');
+
+		function formatSize(bytes) {
+			if (bytes < 1024) return bytes + ' B';
+			if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+			return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+		}
+
+		function showDocxCard(file, ext) {
+			if (!docxCard) return;
+			var markdown = ext === 'md' || ext === 'markdown';
+			if (docxType) {
+				docxType.textContent = markdown ? 'MD' : 'DOCX';
+				docxType.classList.toggle('is-md', markdown);
+			}
+			if (docxMeta) docxMeta.textContent = formatSize(file.size) + ' · ' + (markdown ? (DTPOST.strings.file_md || 'Markdown') : (DTPOST.strings.file_docx || 'Word document'));
+			docxCard.hidden = false;
+		}
+
+		if (docxRemove) {
+			docxRemove.addEventListener('click', function(ev) {
+				ev.preventDefault();
+				ev.stopPropagation();
+				clearDocx();
+				var multi = qs('#dtpost-multi-files');
+				if (multi) multi.style.display = 'none';
+				if (errBox) errBox.style.display = 'none';
+				if (docxInput) docxInput.focus();
+			});
+		}
+
+		var imgRemove = qs('#dtpost-img-remove');
 
 		if (imgInput) {
 			imgInput.addEventListener('change', function() {
 				var f = this.files[0];
+				if (imgRemove) imgRemove.hidden = !f;
 				if (!f || !imgThumb) return;
 				var r = new FileReader();
 				r.onload = function(e) {
@@ -163,6 +228,8 @@
 			if (docxInput) docxInput.value = '';
 			if (docxDrop)  docxDrop.classList.remove('dtpost-has-file');
 			if (docxName)  docxName.textContent = '';
+			if (docxCard)  docxCard.hidden = true;
+			updateCta();
 		}
 
 		function clearDocMedia() {
@@ -170,6 +237,7 @@
 			var chip = qs('#dtpost-media-chosen');
 			if (id)   id.value = '';
 			if (chip) chip.classList.add('is-empty');
+			updateCta();
 		}
 
 		var imgMediaThumb = qs('#dtpost-img-media-thumb');
@@ -181,6 +249,16 @@
 		function clearImgUpload() {
 			if (imgInput) imgInput.value = '';
 			resetThumb(imgThumb);
+			if (imgRemove) imgRemove.hidden = true;
+		}
+
+		if (imgRemove) {
+			imgRemove.addEventListener('click', function(ev) {
+				ev.preventDefault();
+				ev.stopPropagation();
+				clearImgUpload();
+				if (imgInput) imgInput.focus();
+			});
 		}
 
 		function clearImgMedia() {
@@ -199,8 +277,12 @@
 				if (activeSource !== 'media') clearDocMedia();
 				if (activeSource !== 'google') { var gl = qs('#dtpost_google_link'); if (gl) gl.value = ''; }
 				if (activeSource === 'google') { var gf = qs('#dtpost_google_link'); if (gf) gf.focus(); }
+				updateCta();
 			});
 		});
+
+		var googleField = qs('#dtpost_google_link');
+		if (googleField) googleField.addEventListener('input', updateCta);
 
 		var imgTabs = qsa('#dtpost-img-tabs .dtpost-source-tab');
 		imgTabs.forEach(function(tab) {
@@ -242,6 +324,7 @@
 			qs('#dtpost-media-chosen-name').textContent = att.filename || att.title || '';
 			qs('#dtpost-media-chosen').classList.remove('is-empty');
 			if (errBox) errBox.style.display = 'none';
+			updateCta();
 		});
 
 		var openImgPicker = picker({
@@ -273,6 +356,10 @@
 		if (imgMediaThumb) imgMediaThumb.addEventListener('click', openImgPicker);
 		if (imgMediaClear) imgMediaClear.addEventListener('click', clearImgMedia);
 
+		/* Disabled from the start: nothing is chosen yet. A browser that
+		   restores a typed link or file on Back is picked up here too. */
+		updateCta();
+
 		uploadForm.addEventListener('submit', function(e) {
 			e.preventDefault();
 			if (errBox) errBox.style.display = 'none';
@@ -303,7 +390,8 @@
 			if (activeImage !== 'upload') fd.delete('featured_image');
 			if (activeImage !== 'media')  fd.delete('dtpost_featured_media_id');
 
-			if (uploadBtn) uploadBtn.disabled = true;
+			uploading = true;
+			updateCta();
 			if (progWrap) progWrap.style.display = 'block';
 			if (progFill)  progFill.style.width = '10%';
 			if (progLabel) progLabel.textContent = DTPOST.strings.uploading;
@@ -330,14 +418,16 @@
 					}, 400);
 				} else {
 					showUploadErr((resp && resp.data && resp.data.message) || DTPOST.strings.error);
-					if (uploadBtn) uploadBtn.disabled = false;
+					uploading = false;
+					updateCta();
 					if (progWrap) progWrap.style.display = 'none';
 					if (progFill) progFill.style.width = '0';
 				}
 			};
 			xhr.onerror = function() {
 				showUploadErr(DTPOST.strings.error);
-				if (uploadBtn) uploadBtn.disabled = false;
+				uploading = false;
+				updateCta();
 				if (progWrap)  progWrap.style.display = 'none';
 			};
 			xhr.send(fd);
@@ -706,6 +796,152 @@
 					alert(r.success ? 'Temp files cleared.' : 'Error clearing files.');
 				})
 				.catch(function() { clearTempBtn.disabled = false; });
+		});
+	}
+
+	/* =========================================================================
+	   1.5.4 SCREENS. View details, release news, feature request
+	   ========================================================================= */
+	var strings = DTPOST.strings || {};
+	var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+	/** Posts one form's fields to admin-ajax and resolves with the JSON reply. */
+	function postForm(action, fields) {
+		var fd = new FormData();
+		fd.append('action', action);
+		fd.append('nonce', DTPOST.nonce);
+		Object.keys(fields).forEach(function(k) { fd.append(k, fields[k]); });
+		return fetch(DTPOST.ajax_url, { method: 'POST', body: fd, credentials: 'same-origin' })
+			.then(function(r) { return r.json(); });
+	}
+
+	function say(el, text, isError) {
+		if (!el) return;
+		el.textContent = text || '';
+		el.classList.toggle('is-error', !!isError);
+	}
+
+	// View details / Hide details buttons (Knowledgebase). Release cards use
+	// <details>, which needs no script.
+	qsa('[data-dtpost-toggle]').forEach(function(btn) {
+		btn.addEventListener('click', function() {
+			var target = document.getElementById(btn.getAttribute('aria-controls'));
+			var open = btn.getAttribute('aria-expanded') !== 'true';
+			btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+			if (target) target.hidden = !open;
+		});
+	});
+
+	// Release news: one sign-up for every release.
+	var news = qs('.dtpost-news__form');
+	if (news) {
+		news.addEventListener('submit', function(e) {
+			e.preventDefault();
+			var input = qs('input[name="email"]', news);
+			var btn = qs('button[type="submit"]', news);
+			var msg = qs('.dtpost-form-msg', news);
+			var email = (input.value || '').trim();
+
+			if (!EMAIL_RE.test(email)) {
+				say(msg, strings.notify_bad_email, true);
+				input.focus();
+				return;
+			}
+
+			btn.disabled = true;
+			say(msg, strings.notify_sending, false);
+
+			postForm('dtpost_notify_signup', { email: email, website: qs('input[name="website"]', news).value })
+				.then(function(r) {
+					var text = (r && r.data && r.data.message) || strings.error;
+					if (r && r.success) {
+						var done = document.createElement('p');
+						done.className = 'dtpost-news__done';
+						done.setAttribute('role', 'status');
+						done.innerHTML = '<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> ';
+						done.appendChild(document.createTextNode(text));
+						news.replaceWith(done);
+						return;
+					}
+					btn.disabled = false;
+					say(msg, text, true);
+				})
+				.catch(function() {
+					btn.disabled = false;
+					say(msg, strings.error, true);
+				});
+		});
+	}
+
+	// Feature request dialog.
+	var dialog = qs('#dtpost-feature-request');
+	if (dialog && typeof dialog.showModal === 'function') {
+		var frForm = qs('.dtpost-fr', dialog);
+		var frDone = qs('.dtpost-modal__done', dialog);
+		var frMsg = qs('.dtpost-form-msg', dialog);
+		var frSubmit = qs('button[type="submit"]', frForm);
+
+		qsa('[data-dtpost-open="dtpost-feature-request"]').forEach(function(opener) {
+			opener.addEventListener('click', function() {
+				frForm.hidden = false;
+				frDone.hidden = true;
+				say(frMsg, '', false);
+				dialog.showModal();
+				var text = qs('textarea', frForm);
+				if (text) text.focus();
+			});
+		});
+
+		qsa('[data-dtpost-close]', dialog).forEach(function(btn) {
+			btn.addEventListener('click', function() { dialog.close(); });
+		});
+
+		// A click on the backdrop (the dialog element itself) closes it.
+		dialog.addEventListener('click', function(e) {
+			if (e.target === dialog) dialog.close();
+		});
+
+		frForm.addEventListener('submit', function(e) {
+			e.preventDefault();
+			var email = qs('input[name="email"]', frForm).value.trim();
+			var request = qs('textarea[name="request"]', frForm).value.trim();
+
+			if (!EMAIL_RE.test(email)) {
+				say(frMsg, strings.notify_bad_email, true);
+				qs('input[name="email"]', frForm).focus();
+				return;
+			}
+			if (request.length < 10) {
+				say(frMsg, strings.request_too_short, true);
+				qs('textarea[name="request"]', frForm).focus();
+				return;
+			}
+
+			frSubmit.disabled = true;
+			say(frMsg, strings.notify_sending, false);
+
+			postForm('dtpost_feature_request', {
+				name: qs('input[name="name"]', frForm).value.trim(),
+				email: email,
+				request: request,
+				website: qs('input[name="website"]', frForm).value
+			})
+				.then(function(r) {
+					frSubmit.disabled = false;
+					if (r && r.success) {
+						qs('textarea[name="request"]', frForm).value = '';
+						frForm.hidden = true;
+						frDone.hidden = false;
+						var close = qs('[data-dtpost-close]', frDone);
+						if (close) close.focus();
+						return;
+					}
+					say(frMsg, (r && r.data && r.data.message) || strings.error, true);
+				})
+				.catch(function() {
+					frSubmit.disabled = false;
+					say(frMsg, strings.error, true);
+				});
 		});
 	}
 

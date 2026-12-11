@@ -78,7 +78,6 @@ $installed = get_plugins();
 
 	<div class="dtpost-page-title">
 		<h1><?php esc_html_e( 'More Tools', 'docxtowp' ); ?></h1>
-		<?php dtpost_header_actions( 'header-more-tools' ); ?>
 	</div>
 
 	<p class="dtpost-upgrade__standfirst">

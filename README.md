@@ -4,9 +4,10 @@ Tags:              docx, word, google docs, markdown, importer
 Requires at least: 6.0
 Tested up to:      7.1.2
 Requires PHP:      8.0
-Stable tag:        1.5.3
+Stable tag:        1.5.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+Donate link:       https://docxtowp.com/sponsor
 
 Import Word (.docx), Google Docs and Markdown as WordPress posts, pages or custom post types. Images, headings and tables kept. No copy-paste.
 
@@ -130,20 +131,27 @@ No. By default the plugin looks at which editor your post type actually uses and
 Not any more. Each paragraph, heading, list, image, table and quote becomes its own block, so you can drag, duplicate and edit them the same as anything you wrote in the editor. Anything with no block equivalent is kept intact in an HTML block rather than being dropped.
 
 = Does the plugin send my documents anywhere? =
-No. Everything is parsed on your own server, and your documents, their contents and the posts they become never leave your site. The plugin makes one kind of outbound request, and only when you ask for it: importing from a Google Docs link downloads that document from docs.google.com. See External services below.
+No. Everything is parsed on your own server, and your documents, their contents and the posts they become never leave your site. The plugin makes outbound requests only when you ask for them: importing from a Google Docs link downloads that document from docs.google.com, and the Get release news and Feature request forms send what you typed to docxtowp.com when you click their button. See External services below.
 
 = What happens when I click one of the links to docxtowp.com? =
 It opens our site in a new tab, and as with any link you click anywhere on the web, your browser tells that site which page you came from. WordPress sends only the address of your site, never the full admin URL. We use it to see which sites find the upgrade pages useful.
 
-If you would rather not send it, right-click the link and copy it instead of clicking, or use your browser's setting for referrers. Nothing in the plugin depends on it, and the plugin never contacts us unless you click a link. Its only request of its own is downloading a Google Doc you ask it to import.
+If you would rather not send it, right-click the link and copy it instead of clicking, or use your browser's setting for referrers. Nothing in the plugin depends on it. The plugin itself contacts docxtowp.com only when you send the Get release news or Feature request form, described under External services below.
 
 == External services ==
 
-This plugin connects to one external service, and only when you use the feature that needs it.
+This plugin connects to two external services, each only when you use the feature that needs it.
 
 **Google Docs (docs.google.com)**, to import a document from a Google Docs link. When you paste a link on the Google Docs link tab and click Convert & Preview, your site requests that one document from Google as a Word (.docx) file: `https://docs.google.com/document/d/{document id}/export?format=docx`. The request contains only the document's id, taken from the link you pasted, plus what any web request carries, such as your server's IP address. No account details, no site data and none of your other content are sent. Nothing is sent to Google if you do not use this feature.
 
 The service is provided by Google: [Terms of Service](https://policies.google.com/terms), [Privacy Policy](https://policies.google.com/privacy).
+
+**DocxToWP (docxtowp.com)**, for two optional forms. Nothing is sent to docxtowp.com unless you fill in one of them and click its button. Neither sends your site's address, your documents or your content.
+
+* **Get release news**, on the What's New screen. Your site sends `https://docxtowp.com/api/notify/signup` the email address you entered (your account email is filled in, and you can change it) and this plugin's version number. docxtowp.com emails the developer of DocxToWP about the sign-up and sends you one acknowledgement. After that you get one email when a new version is out; reply to any of them to stop. The plugin remembers on your site the address you signed up with, so the form shows it is done.
+* **Feature request**, the button in the header of every DocxToWP screen. Your site sends `https://docxtowp.com/api/notify/feature-request` the name, email address and request you typed, and this plugin's version number. docxtowp.com emails the request to the developer, who can reply to you, and sends you a copy.
+
+The service is provided by the developer of this plugin: [Terms](https://docxtowp.com/terms), [Privacy Policy](https://docxtowp.com/privacy).
 
 == Screenshots ==
 
@@ -158,6 +166,18 @@ The service is provided by Google: [Terms of Service](https://policies.google.co
 9. DocxToWP Pro import history: every past bulk import with its result, and Undo for any of them
 
 == Changelog ==
+
+= 1.5.4 =
+* Added: **a new look for every screen.** A header across the top of every DocxToWP screen with the version and Upgrade, and a row of tabs to each screen.
+* Added: **What's New screen.** Release notes for the free plugin and DocxToWP Pro, each behind View details, and the features that are coming next with the month they are planned for. A dot on the tab marks notes you have not opened yet.
+* Added: **Get release news.** One optional sign-up for an email when a new version is out. Nothing is sent unless you click the button; see External services.
+* Added: **Feature request.** A button in the header opens a short form; your request reaches the developer and you get a copy by email.
+* Added: **Knowledgebase.** Help articles on the Import and What's New screens, behind View details.
+* Changed: the Import screen is tidier. The document you choose shows as a card with its name and size, the Google Docs and Media Library tabs are compact, and Convert & Preview lights up once a file, link or document is ready.
+* Added: a button to remove a featured image you chose on the Import screen.
+* Removed: the notes about Pro's layout and Elementor options on the Import screen.
+* Changed: Settings are grouped into cards, with switches for the on and off options. Every setting and its saved value is unchanged.
+* Changed: links to the documentation, support forum, changelog, sponsoring and a review, and Compare Free vs Pro, now sit at the foot of every DocxToWP screen.
 
 = 1.5.3 =
 * Added: **Import SEO check.** A score out of 10 for SEO basics, in the sidebar of the preview screen and on the screen after you publish: SEO title length, meta description length, a short URL slug, the focus keyphrase in the title and introduction, 300+ words, Heading 2 sections with no skipped levels, image alt text, at least one internal link, and whether search engines can index the post. Each check says what to fix.
@@ -326,6 +346,9 @@ The service is provided by Google: [Terms of Service](https://policies.google.co
 * Role-based access control
 
 == Upgrade Notice ==
+
+= 1.5.4 =
+New screens: a header with tabs on every screen, settings as cards, a What's New screen with what is coming next, help articles and a Feature request form.
 
 = 1.5.3 =
 A new Import SEO check scores each import out of 10 and says what to fix.

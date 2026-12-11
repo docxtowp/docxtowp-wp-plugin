@@ -157,7 +157,6 @@ $compare = array(
 
 	<div class="dtpost-page-title">
 		<h1><?php esc_html_e( 'DocxToWP Pro', 'docxtowp' ); ?></h1>
-		<?php dtpost_header_actions( 'header-upgrade' ); ?>
 	</div>
 
 	<p class="dtpost-upgrade__standfirst">
