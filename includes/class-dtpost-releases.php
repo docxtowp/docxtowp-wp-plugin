@@ -31,6 +31,16 @@ final class DTPost_Releases {
 	public static function free(): array {
 		return array(
 			array(
+				'version' => '1.5.5',
+				'date'    => __( 'December 12, 2026', 'docxtowp' ),
+				'title'   => __( 'WordPress 7.2', 'docxtowp' ),
+				'summary' => '',
+				'items'   => array(
+					__( 'Tested with WordPress 7.2.', 'docxtowp' ),
+					__( 'The latest Pro releases on this screen: AI improves published posts and the new screens.', 'docxtowp' ),
+				),
+			),
+			array(
 				'version' => '1.5.4',
 				'date'    => __( 'December 11, 2026', 'docxtowp' ),
 				'title'   => __( 'New Screens', 'docxtowp' ),
@@ -93,6 +103,24 @@ final class DTPost_Releases {
 	 */
 	public static function pro(): array {
 		return array(
+			array(
+				'version' => '1.6.5',
+				'date'    => __( 'December 12, 2026', 'docxtowp' ),
+				'title'   => __( 'New Screens', 'docxtowp' ),
+				'items'   => array(
+					__( 'One header on every Pro screen, with tabs, a Feature request form and a What’s New screen.', 'docxtowp' ),
+					__( 'Settings in tabs and cards, with switches for the on and off options.', 'docxtowp' ),
+				),
+			),
+			array(
+				'version' => '1.6.4',
+				'date'    => __( 'December 11, 2026', 'docxtowp' ),
+				'title'   => __( 'AI Improves Published Posts', 'docxtowp' ),
+				'items'   => array(
+					__( 'Claude or Cursor improves a copy of a live post, with the SEO score before and after.', 'docxtowp' ),
+					__( 'You review it next to the original, and the live post changes only when you approve.', 'docxtowp' ),
+				),
+			),
 			array(
 				'version' => '1.6.3',
 				'date'    => __( 'December 8, 2026', 'docxtowp' ),
@@ -184,13 +212,6 @@ final class DTPost_Releases {
 	 */
 	public static function upcoming(): array {
 		return array(
-			array(
-				'version' => '1.6.4',
-				'product' => 'pro',
-				'month'   => __( 'December 2026', 'docxtowp' ),
-				'title'   => __( 'AI Improves Published Posts', 'docxtowp' ),
-				'summary' => __( 'Claude or Cursor improves a copy of a live post. You review it next to the original, and the live post changes only when you approve.', 'docxtowp' ),
-			),
 			array(
 				'version' => '1.6.6',
 				'product' => 'pro',

@@ -2,9 +2,9 @@
 Contributors:      nagarajdev
 Tags:              docx, word, google docs, markdown, importer
 Requires at least: 6.0
-Tested up to:      7.1.2
+Tested up to:      7.2
 Requires PHP:      8.0
-Stable tag:        1.5.4
+Stable tag:        1.5.5
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Donate link:       https://docxtowp.com/sponsor
@@ -166,6 +166,10 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 9. DocxToWP Pro import history: every past bulk import with its result, and Undo for any of them
 
 == Changelog ==
+
+= 1.5.5 =
+* Tested with WordPress 7.2.
+* What's New: DocxToWP Pro 1.6.4 (AI improves published posts) and 1.6.5 (new screens) move from Coming next to the Pro release notes, now that both are out.
 
 = 1.5.4 =
 * Added: **a new look for every screen.** A header across the top of every DocxToWP screen with the version and Upgrade, and a row of tabs to each screen.
@@ -346,6 +350,9 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 * Role-based access control
 
 == Upgrade Notice ==
+
+= 1.5.5 =
+Tested with WordPress 7.2, and the latest Pro releases on the What's New screen.
 
 = 1.5.4 =
 New screens: a header with tabs on every screen, settings as cards, a What's New screen with what is coming next, help articles and a Feature request form.
