@@ -52,6 +52,17 @@ class DTPost_Parser {
 	 */
 	private array $heading_styles = [];
 
+	/**
+	 * Style IDs that are Word's Caption style, or based on it (1.5.6).
+	 *
+	 * Word keeps the built-in name "caption" in English whatever the UI
+	 * language, so a German "Beschriftung" is found by its name, the same way
+	 * build_heading_style_map() finds "Überschrift 1".
+	 *
+	 * @var array<string, true>
+	 */
+	private array $caption_styles = [];
+
 	/** Which heading supplied the title: "h1", "h2", or "" for the filename. */
 	private string $title_tag = '';
 
@@ -168,6 +179,7 @@ class DTPost_Parser {
 		$link_map             = $this->build_link_map( $doc_rels_xml ?: '' );
 		$this->image_rids     = $this->build_image_rid_map( $doc_rels_xml ?: '' );
 		$this->heading_styles = $this->build_heading_style_map( $styles_xml ?: '' );
+		$this->caption_styles = $this->build_caption_style_map( $styles_xml ?: '' );
 		$this->num_formats = $this->build_num_format_map( $numbering_xml ?: '' );
 
 		$html = $this->xml_to_html( $document_xml, $link_map );
@@ -333,6 +345,22 @@ class DTPost_Parser {
 		// nesting level, so a <w:ilvl> of 2 means a stack three deep.
 		$stack = [];
 
+		/*
+		 * Captions (1.5.6). Word stores a caption as an ordinary paragraph
+		 * in the Caption style, directly below a picture (Word's default) or
+		 * directly above a table (common for tables). So the last thing
+		 * emitted is remembered: a caption right after a picture or table is
+		 * attached to it, and a picture or table right after a caption takes
+		 * that caption. Anything else in between and the caption stays a
+		 * paragraph, which is what it was before.
+		 *
+		 * `start` is where that block begins in $html, so it can be cut out
+		 * and written again as one <figure>. Nothing can be emitted between
+		 * the two, because anything that is (a list item included) resets it.
+		 */
+		$last = [ 'type' => '', 'start' => 0, 'body' => '' ];
+		$none = $last;
+
 		foreach ( $parent->childNodes as $node ) {
 			if ( XML_ELEMENT_NODE !== $node->nodeType ) { continue; }
 			$local = $node->localName;
@@ -372,18 +400,57 @@ class DTPost_Parser {
 
 					// Left open: the next item, or close_lists(), ends it.
 					$html .= '<li>' . $inner;
+					$last  = $none;
 				} else {
 					$html .= $this->close_lists( $stack );
 
 					// Images produce non-text inner, allow empty text inner for img-only paragraphs.
-					if ( $tag && ( '' !== trim( wp_strip_all_tags( $inner ) ) || '' !== trim( $inner ) ) ) {
-						$html .= '<' . $tag . $attr . '>' . $inner . '</' . $tag . '>' . "\n";
+					if ( ! $tag || ( '' === trim( wp_strip_all_tags( $inner ) ) && '' === trim( $inner ) ) ) {
+						continue;
 					}
+
+					$block = '<' . $tag . $attr . '>' . $inner . '</' . $tag . '>' . "\n";
+
+					if ( 'p' === $tag && $this->is_caption_paragraph( $node ) ) {
+						if ( 'img' === $last['type'] || 'table' === $last['type'] ) {
+							// Below its picture or table.
+							$html = substr( $html, 0, $last['start'] ) . $this->captioned( $last['body'], $inner );
+							$last = $none;
+						} else {
+							// Possibly above the next one: emitted as a
+							// paragraph for now, replaced if it is.
+							$last  = [ 'type' => 'caption', 'start' => strlen( $html ), 'body' => $inner ];
+							$html .= $block;
+						}
+						continue;
+					}
+
+					if ( 'p' === $tag && $this->is_single_image( $inner ) ) {
+						if ( 'caption' === $last['type'] ) {
+							$html = substr( $html, 0, $last['start'] ) . $this->captioned( $inner, $last['body'] );
+							$last = $none;
+						} else {
+							$last  = [ 'type' => 'img', 'start' => strlen( $html ), 'body' => $inner ];
+							$html .= $block;
+						}
+						continue;
+					}
+
+					$last  = $none;
+					$html .= $block;
 				}
 
 			} elseif ( 'tbl' === $local ) {
 				$html .= $this->close_lists( $stack );
-				$html .= $this->parse_table( $node, $link_map );
+				$table = $this->parse_table( $node, $link_map );
+
+				if ( 'caption' === $last['type'] ) {
+					$html = substr( $html, 0, $last['start'] ) . $this->captioned( $table, $last['body'] );
+					$last = $none;
+				} else {
+					$last  = [ 'type' => 'table', 'start' => strlen( $html ), 'body' => $table ];
+					$html .= $table;
+				}
 			}
 		}
 
@@ -713,6 +780,12 @@ class DTPost_Parser {
 						$html .= $this->parse_run( $run );
 					}
 				}
+			} elseif ( 'fldSimple' === $local ) {
+				// A simple field, read through to its result (1.5.6). Word
+				// often stores a caption's number this way,
+				// <w:fldSimple w:instr="SEQ Figure"><w:r><w:t>1</w:t>, so
+				// skipping it turned "Figure 1: Map" into "Figure : Map".
+				$html .= $this->get_paragraph_inner( $child, $link_map );
 			}
 			// 'del' silently skipped.
 		}
@@ -1126,6 +1199,116 @@ class DTPost_Parser {
 		$val = $pStyle->item(0)->getAttributeNS( self::W_NS, 'val' );
 		if ( '' === $val ) { $val = $pStyle->item(0)->getAttribute( 'w:val' ); }
 		return (string) $val;
+	}
+
+	/**
+	 * Whether a paragraph is a caption (1.5.6).
+	 *
+	 * Either it is in the Caption style (or a style based on it), or it holds
+	 * a SEQ field, the numbering field Word's References → Insert Caption
+	 * puts in. Plain text under a picture that is neither stays a paragraph:
+	 * guessing from position alone would turn the first line of a section
+	 * that happens to follow a picture into its caption.
+	 */
+	private function is_caption_paragraph( DOMElement $p ): bool {
+		$style = $this->get_paragraph_style( $p );
+		if ( '' !== $style && ( isset( $this->caption_styles[ $style ] ) || 0 === strcasecmp( $style, 'Caption' ) ) ) {
+			return true;
+		}
+
+		foreach ( $p->getElementsByTagNameNS( self::W_NS, 'fldSimple' ) as $field ) {
+			if ( preg_match( '/^\s*SEQ\s/i', $this->w_attr( $field, 'instr' ) ) ) {
+				return true;
+			}
+		}
+
+		foreach ( $p->getElementsByTagNameNS( self::W_NS, 'instrText' ) as $instr ) {
+			if ( preg_match( '/^\s*SEQ\s/i', (string) $instr->textContent ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** True when a paragraph's HTML is one picture and nothing a reader would see besides. */
+	private function is_single_image( string $inner ): bool {
+		if ( 1 !== substr_count( $inner, '<img' ) ) {
+			return false;
+		}
+		$text = html_entity_decode( wp_strip_all_tags( $inner ), ENT_QUOTES, 'UTF-8' );
+		return '' === trim( $text, " \t\n\r\0\x0B\xC2\xA0" );
+	}
+
+	/**
+	 * A picture or table with its caption, as one <figure>.
+	 *
+	 * DTPost_Blocks turns it into an Image or Table block with the caption
+	 * set; on a Classic Editor site the <figure> is kept as it is, which
+	 * themes already style.
+	 */
+	private function captioned( string $content, string $caption ): string {
+		return '<figure>' . trim( $content ) . '<figcaption>' . trim( $caption ) . '</figcaption></figure>' . "\n";
+	}
+
+	/**
+	 * Style IDs of Word's Caption style and every style based on it, from
+	 * word/styles.xml. The built-in name is "caption" in any UI language.
+	 *
+	 * @return array<string, true>
+	 */
+	private function build_caption_style_map( string $styles_xml ): array {
+		if ( '' === trim( $styles_xml ) ) {
+			return [];
+		}
+
+		libxml_use_internal_errors( true );
+		$dom          = new DOMDocument();
+		$dom->recover = true;
+		$loaded       = $dom->loadXML( $styles_xml, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET );
+		libxml_clear_errors();
+		if ( ! $loaded ) {
+			return [];
+		}
+
+		$captions = [];
+		$based_on = [];
+
+		foreach ( $dom->getElementsByTagNameNS( self::W_NS, 'style' ) as $style ) {
+			if ( 'paragraph' !== $this->w_attr( $style, 'type' ) ) {
+				continue;
+			}
+			$id = $this->w_attr( $style, 'styleId' );
+			if ( '' === $id ) {
+				continue;
+			}
+
+			$n = $style->getElementsByTagNameNS( self::W_NS, 'name' );
+			if ( $n->length > 0 && 0 === strcasecmp( trim( $this->w_attr( $n->item( 0 ), 'val' ) ), 'caption' ) ) {
+				$captions[ $id ] = true;
+			}
+
+			$b = $style->getElementsByTagNameNS( self::W_NS, 'basedOn' );
+			if ( $b->length > 0 ) {
+				$based_on[ $id ] = $this->w_attr( $b->item( 0 ), 'val' );
+			}
+		}
+
+		// A custom "Figure caption" based on Caption is a caption too.
+		for ( $pass = 0; $pass < 6; $pass++ ) {
+			$changed = false;
+			foreach ( $based_on as $id => $parent ) {
+				if ( ! isset( $captions[ $id ] ) && isset( $captions[ $parent ] ) ) {
+					$captions[ $id ] = true;
+					$changed         = true;
+				}
+			}
+			if ( ! $changed ) {
+				break;
+			}
+		}
+
+		return $captions;
 	}
 
 	/**

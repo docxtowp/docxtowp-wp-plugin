@@ -4,7 +4,7 @@ Tags:              docx, word, google docs, markdown, importer
 Requires at least: 6.0
 Tested up to:      7.2
 Requires PHP:      8.0
-Stable tag:        1.5.5
+Stable tag:        1.5.6
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Donate link:       https://docxtowp.com/sponsor
@@ -31,6 +31,7 @@ Markdown works the same way. Notes from Obsidian, Notion or Joplin, a README, or
 * **Footnotes and endnotes:** Numbered and linked both ways, into WordPress's own Footnotes block in the block editor, or a numbered list at the end of the post in the classic editor.
 * **Real lists:** Bulleted and numbered lists come through as proper lists, nested sub-bullets included.
 * **Tables with headers:** Header rows become real table headers, so your tables stay readable and accessible.
+* **Picture and table captions:** A caption added with Word's Insert Caption becomes the Image or Table block's own caption, not a loose paragraph under the picture.
 * **Embedded image extraction:** Images inside your Word document are pulled out and added to the Media Library, with the alt text you set in Word.
 * **All public post types:** Publish to Posts, Pages, or any Custom Post Type registered on your site.
 * **Full status options:** Publish immediately, save as Draft, submit for Pending Review, or mark Private.
@@ -69,6 +70,8 @@ The Upgrade screen inside the plugin compares Free and Pro side by side. [See Pr
 = More from the developer =
 
 [BackupScope](https://wordpress.org/plugins/backupscope/) is a free WordPress backup plugin that shows what is inside a backup before you need it, and [BackupScope Storage Insights](https://wordpress.org/plugins/backupscope-storage-insights/) shows what uses your disk space, read-only. Both are listed on the plugin's More Tools screen.
+
+Documentation, screenshots and example workflows are also on GitHub: [github.com/inagaraj143/docxtowp-wordpress-plugin](https://github.com/inagaraj143/docxtowp-wordpress-plugin)
 
 == Installation ==
 
@@ -121,6 +124,12 @@ They are extracted, uploaded to the Media Library, and placed inline in the post
 = What status options are available? =
 Publish, Draft, Pending Review, and Private. If your role cannot publish, the post is saved for review instead of being discarded.
 
+= Does it work on WordPress Multisite? =
+Yes. Network Activate it or activate it site by site. Each site imports into its own posts and Media Library, with its own settings and its own list of roles that may use it.
+
+= Does it keep picture and table captions? =
+Yes, when the caption was added with Word's References → Insert Caption, or uses the Caption style. It becomes the Image or Table block's caption, above or below as Word has it, with its figure number. Plain text under a picture that is not a caption stays a normal paragraph.
+
 = Is there an upload limit? =
 There is no limit on how many documents you can convert. A per-file size limit (10MB by default) can be changed under Settings, up to whatever your server's PHP configuration allows.
 
@@ -166,6 +175,12 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 9. DocxToWP Pro import history: every past bulk import with its result, and Undo for any of them
 
 == Changelog ==
+
+= 1.5.6 =
+* Added: **picture and table captions.** A caption added with Word's Insert Caption, or in the Caption style, becomes the Image or Table block's own caption, whether Word puts it above or below. Captions in a translated or custom caption style are found too. On the classic editor it is a figure with a caption.
+* Fixed: a figure number Word stores as a simple field ("Figure 1") lost its number.
+* Fixed: on WordPress Multisite with the plugin network-activated, the daily clean-up of temporary upload files now runs on every site, not only the main one.
+* What's New: section groups, footnote pop-ups and more embeds are coming next.
 
 = 1.5.5 =
 * Tested with WordPress 7.2.
@@ -350,6 +365,9 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 * Role-based access control
 
 == Upgrade Notice ==
+
+= 1.5.6 =
+Captions added with Word's Insert Caption become real Image and Table block captions.
 
 = 1.5.5 =
 Tested with WordPress 7.2, and the latest Pro releases on the What's New screen.

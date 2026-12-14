@@ -3,7 +3,7 @@
  * Plugin Name:       DocxToWP – Import Word (DOCX) & Markdown to Posts, Pages & Custom Post Types
  * Plugin URI:        https://docxtowp.com
  * Description:       Import Word (.docx) and Markdown files into WordPress posts, pages and custom post types with preserved formatting. Upload, preview, and publish, no copy-paste needed.
- * Version:           1.5.5
+ * Version:           1.5.6
  * Author:            Nagaraj
  * Author URI:        https://twitter.com/Nagaraj_Dev143
  * License:           GPL-2.0+
@@ -30,7 +30,7 @@ if (defined('DTPOST_VERSION')) {
 	return;
 }
 
-define('DTPOST_VERSION', '1.5.5');
+define('DTPOST_VERSION', '1.5.6');
 define('DTPOST_PLUGIN_FILE', __FILE__);
 define('DTPOST_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('DTPOST_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -1466,6 +1466,22 @@ function dtpost_render_bf_notice(): void
 // a wp_next_scheduled() call at file scope runs on every request, front end
 // included, for something that needs to happen once.
 add_action('dtpost_cleanup_cron', 'dtpost_clean_temp_dir');
+
+/**
+ * Schedules the clean-up on a site that was never activated on its own (1.5.6).
+ *
+ * Network Activate on Multisite runs dtpost_activate() for the main site only,
+ * so every other site had no clean-up scheduled and its dtpost-temp folder
+ * (each site has its own, under its own uploads) was never emptied. Admin
+ * requests only, so the front end still pays nothing.
+ */
+function dtpost_ensure_cleanup_cron(): void
+{
+	if (!wp_next_scheduled('dtpost_cleanup_cron')) {
+		wp_schedule_event(time(), 'daily', 'dtpost_cleanup_cron');
+	}
+}
+add_action('admin_init', 'dtpost_ensure_cleanup_cron');
 
 /**
  * Register admin menu pages.

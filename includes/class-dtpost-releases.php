@@ -31,6 +31,16 @@ final class DTPost_Releases {
 	public static function free(): array {
 		return array(
 			array(
+				'version' => '1.5.6',
+				'date'    => __( 'December 15, 2026', 'docxtowp' ),
+				'title'   => __( 'Captions', 'docxtowp' ),
+				'summary' => '',
+				'items'   => array(
+					__( 'A caption added with Word’s Insert Caption becomes the Image or Table block’s own caption, not a separate paragraph.', 'docxtowp' ),
+					__( 'Works with captions above or below, and with translated or custom caption styles.', 'docxtowp' ),
+				),
+			),
+			array(
 				'version' => '1.5.5',
 				'date'    => __( 'December 12, 2026', 'docxtowp' ),
 				'title'   => __( 'WordPress 7.2', 'docxtowp' ),
@@ -103,6 +113,15 @@ final class DTPost_Releases {
 	 */
 	public static function pro(): array {
 		return array(
+			array(
+				'version' => '1.6.6',
+				'date'    => __( 'December 15, 2026', 'docxtowp' ),
+				'title'   => __( 'Captions', 'docxtowp' ),
+				'items'   => array(
+					__( 'Word captions become Image and Table block captions, and the Elementor Image widget’s caption.', 'docxtowp' ),
+					__( 'Word’s Quote style becomes a Quote block, and Header Rows become real table headers.', 'docxtowp' ),
+				),
+			),
 			array(
 				'version' => '1.6.5',
 				'date'    => __( 'December 12, 2026', 'docxtowp' ),
@@ -213,11 +232,39 @@ final class DTPost_Releases {
 	public static function upcoming(): array {
 		return array(
 			array(
-				'version' => '1.6.6',
+				'version' => '1.5.7',
+				'product' => 'free',
+				'month'   => __( 'December 2026', 'docxtowp' ),
+				'title'   => __( 'Section groups', 'docxtowp' ),
+				'summary' => __( 'An option to wrap each heading and everything under it in a section, for a proper HTML5 outline.', 'docxtowp' ),
+			),
+			array(
+				'version' => '1.5.8',
+				'product' => 'free',
+				'month'   => __( 'December 2026', 'docxtowp' ),
+				'title'   => __( 'Footnote pop-ups', 'docxtowp' ),
+				'summary' => __( 'Hover over or tap a footnote number to read the note without scrolling to the end.', 'docxtowp' ),
+			),
+			array(
+				'version' => '1.5.9',
+				'product' => 'free',
+				'month'   => __( 'December 2026', 'docxtowp' ),
+				'title'   => __( 'More embeds', 'docxtowp' ),
+				'summary' => __( 'Dailymotion, TED, TikTok, Spotify and SoundCloud links on their own line become embeds.', 'docxtowp' ),
+			),
+			array(
+				'version' => '1.7.0',
 				'product' => 'pro',
 				'month'   => __( 'January 2027', 'docxtowp' ),
 				'title'   => __( 'WP-CLI', 'docxtowp' ),
 				'summary' => __( 'Import, bulk import and repair from the command line, for agencies and scripted migrations.', 'docxtowp' ),
+			),
+			array(
+				'version' => '1.7.1',
+				'product' => 'pro',
+				'month'   => __( 'January 2027', 'docxtowp' ),
+				'title'   => __( 'Linked documents', 'docxtowp' ),
+				'summary' => __( 'Posts remember the Google Doc they came from. When the doc changes, the update waits for your approval on the Post Updates screen.', 'docxtowp' ),
 			),
 		);
 	}

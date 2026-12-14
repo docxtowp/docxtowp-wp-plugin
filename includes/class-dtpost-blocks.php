@@ -140,8 +140,7 @@ class DTPost_Blocks {
 				return self::code( $node );
 
 			case 'figure' === $tag:
-				$img = $node->getElementsByTagName( 'img' );
-				return $img->length > 0 ? self::image( $img->item( 0 ) ) : self::html_block( $node );
+				return self::figure( $node );
 
 			default:
 				return self::html_block( $node );
@@ -248,12 +247,57 @@ class DTPost_Blocks {
 		);
 	}
 
-	private static function table( DOMElement $node ): string {
+	private static function table( DOMElement $node, string $caption = '' ): string {
 		return self::block(
 			'table',
 			[],
-			'<figure class="wp-block-table">' . self::outer( $node ) . '</figure>'
+			'<figure class="wp-block-table">' . self::outer( $node ) . self::figcaption( $caption ) . '</figure>'
 		);
+	}
+
+	/**
+	 * A <figure>: a picture or table with its caption (1.5.6), or an image
+	 * from Markdown or pasted HTML.
+	 *
+	 * The caption is the figure's <figcaption>, kept with its bold, italics
+	 * and links. A figure whose picture could not be uploaded keeps its
+	 * caption as a paragraph rather than losing the words.
+	 */
+	private static function figure( DOMElement $node ): string {
+		$caption = '';
+		$caps    = $node->getElementsByTagName( 'figcaption' );
+		if ( $caps->length > 0 ) {
+			$caption = trim( self::inner( $caps->item( 0 ) ) );
+		}
+
+		$tables = $node->getElementsByTagName( 'table' );
+		if ( $tables->length > 0 ) {
+			return self::table( $tables->item( 0 ), $caption );
+		}
+
+		$img = $node->getElementsByTagName( 'img' );
+		if ( $img->length > 0 ) {
+			return self::image( $img->item( 0 ), $caption );
+		}
+
+		if ( '' !== trim( wp_strip_all_tags( $caption ) ) ) {
+			return self::block( 'paragraph', [], '<p>' . $caption . '</p>' );
+		}
+
+		return self::html_block( $node );
+	}
+
+	/**
+	 * A block caption. WordPress 6.1 added the wp-element-caption class to
+	 * the Image and Table blocks' saved markup; before that it had none, and
+	 * a class the running version does not expect fails block validation.
+	 */
+	private static function figcaption( string $caption ): string {
+		if ( '' === trim( wp_strip_all_tags( $caption ) ) ) {
+			return '';
+		}
+		$class = version_compare( get_bloginfo( 'version' ), '6.1', '>=' ) ? ' class="wp-element-caption"' : '';
+		return '<figcaption' . $class . '>' . $caption . '</figcaption>';
 	}
 
 	/**
@@ -285,7 +329,7 @@ class DTPost_Blocks {
 		return self::block( 'code', [], '<pre class="wp-block-code"><code>' . $escaped . '</code></pre>' );
 	}
 
-	private static function image( DOMElement $node ): string {
+	private static function image( DOMElement $node, string $caption = '' ): string {
 		$src = $node->getAttribute( 'src' );
 		if ( '' === $src ) {
 			return '';
@@ -313,11 +357,12 @@ class DTPost_Blocks {
 			'image',
 			$attrs,
 			sprintf(
-				'<figure class="%s"><img src="%s" alt="%s"%s/></figure>',
+				'<figure class="%s"><img src="%s" alt="%s"%s/>%s</figure>',
 				esc_attr( $figure_class ),
 				esc_url( $src ),
 				esc_attr( $alt ),
-				$class
+				$class,
+				self::figcaption( $caption )
 			)
 		);
 	}
