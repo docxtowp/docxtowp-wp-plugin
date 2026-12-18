@@ -31,6 +31,16 @@ final class DTPost_Releases {
 	public static function free(): array {
 		return array(
 			array(
+				'version' => '1.5.7',
+				'date'    => __( 'December 18, 2026', 'docxtowp' ),
+				'title'   => __( 'Section Groups', 'docxtowp' ),
+				'summary' => '',
+				'items'   => array(
+					__( 'A new setting, off by default: each Heading 2 to 6 and everything under it goes into a Group block saved as a section, with smaller headings nested inside bigger ones.', 'docxtowp' ),
+					__( 'Screen readers and search engines get a proper outline, and you can move or style a whole section at once. Footnotes stay outside. In the classic editor the same parts go into plain section tags.', 'docxtowp' ),
+				),
+			),
+			array(
 				'version' => '1.5.6',
 				'date'    => __( 'December 15, 2026', 'docxtowp' ),
 				'title'   => __( 'Captions', 'docxtowp' ),
@@ -113,6 +123,15 @@ final class DTPost_Releases {
 	 */
 	public static function pro(): array {
 		return array(
+			array(
+				'version' => '1.6.7',
+				'date'    => __( 'December 18, 2026', 'docxtowp' ),
+				'title'   => __( 'Section Groups', 'docxtowp' ),
+				'items'   => array(
+					__( 'The Section groups setting, the same as in the free plugin.', 'docxtowp' ),
+					__( 'Add sections to existing posts: gives posts you already have sections in bulk, with a revision first and an undo for the whole run.', 'docxtowp' ),
+				),
+			),
 			array(
 				'version' => '1.6.6',
 				'date'    => __( 'December 15, 2026', 'docxtowp' ),
@@ -231,13 +250,6 @@ final class DTPost_Releases {
 	 */
 	public static function upcoming(): array {
 		return array(
-			array(
-				'version' => '1.5.7',
-				'product' => 'free',
-				'month'   => __( 'December 2026', 'docxtowp' ),
-				'title'   => __( 'Section groups', 'docxtowp' ),
-				'summary' => __( 'An option to wrap each heading and everything under it in a section, for a proper HTML5 outline.', 'docxtowp' ),
-			),
 			array(
 				'version' => '1.5.8',
 				'product' => 'free',

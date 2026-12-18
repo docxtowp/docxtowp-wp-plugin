@@ -30,6 +30,7 @@ if ( isset( $_POST['dtpost_settings_nonce'] ) && wp_verify_nonce( sanitize_key( 
 		in_array( $new_title_case, DTPost_Title::modes(), true ) ? $new_title_case : DTPost_Title::SENTENCE
 	);
 	update_option( 'dtpost_convert_embeds', isset( $_POST['dtpost_convert_embeds'] ) ? 1 : 0 );
+	update_option( DTPost_Sections::OPT, isset( $_POST[ DTPost_Sections::OPT ] ) ? 1 : 0 );
 
 	// Save default category.
 	update_option( 'dtpost_default_category', absint( $_POST['dtpost_default_category'] ?? 1 ) );
@@ -187,6 +188,20 @@ $status_options = array(
 			<label class="dtpost-switch">
 				<input type="checkbox" id="dtpost_convert_embeds" name="dtpost_convert_embeds" value="1"
 					<?php checked( 1, (int) get_option( 'dtpost_convert_embeds', 1 ) ); ?>>
+				<span class="dtpost-switch__track" aria-hidden="true"></span>
+			</label>
+		</div>
+	</div>
+
+	<div class="dtpost-setting">
+		<div class="dtpost-setting__text">
+			<label for="<?php echo esc_attr( DTPost_Sections::OPT ); ?>"><?php esc_html_e( 'Section groups', 'docxtowp' ); ?></label>
+			<p><?php esc_html_e( 'Each Heading 2 to 6 and everything under it goes into a Group block saved as a section, with smaller headings nested inside bigger ones. Screen readers and search engines get a proper outline, and you can move or style a whole section at once. Text before the first heading and the footnotes stay outside. In the classic editor the same parts go into plain section tags.', 'docxtowp' ); ?></p>
+		</div>
+		<div class="dtpost-setting__control">
+			<label class="dtpost-switch">
+				<input type="checkbox" id="<?php echo esc_attr( DTPost_Sections::OPT ); ?>" name="<?php echo esc_attr( DTPost_Sections::OPT ); ?>" value="1"
+					<?php checked( DTPost_Sections::enabled() ); ?>>
 				<span class="dtpost-switch__track" aria-hidden="true"></span>
 			</label>
 		</div>

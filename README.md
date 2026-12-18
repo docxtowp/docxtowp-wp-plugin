@@ -1,15 +1,15 @@
-=== DocxToWP – Import Word (DOCX) & Markdown to Posts, Pages & Custom Post Types ===
+=== DocxToWP – Import Word, Google Docs & Markdown to WordPress Posts & Pages ===
 Contributors:      nagarajdev
 Tags:              docx, word, google docs, markdown, importer
 Requires at least: 6.0
 Tested up to:      7.2
 Requires PHP:      8.0
-Stable tag:        1.5.5
+Stable tag:        1.5.7
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Donate link:       https://docxtowp.com/sponsor
 
-Import Word (.docx), Google Docs and Markdown as WordPress posts, pages or custom post types. Images, headings and tables kept. No copy-paste.
+Import Word (.docx), Google Docs and Markdown into WordPress posts and pages. Keeps headings, tables, images and alt text. No copy-paste.
 
 == Description ==
 
@@ -18,6 +18,28 @@ Copy a Word document into WordPress and it falls apart. Images go missing. Lists
 **DocxToWP** reads the .docx file itself, not the clipboard. Every heading, list, table and image comes through as real blocks, and every image lands in your Media Library with its alt text.
 
 Markdown works the same way. Notes from Obsidian, Notion or Joplin, a README, or an answer from ChatGPT or Claude all import without reformatting.
+
+= Features =
+
+* Import Word (.docx) to WordPress as posts, pages or custom post types
+* Import from a Google Docs link, with no downloading and re-uploading
+* Import Markdown (.md) files from Obsidian, Notion, Joplin or ChatGPT
+* Headings, lists, tables, links and footnotes become real block editor blocks
+* Images go into your Media Library, with their alt text
+* Picture and table captions are kept
+* Pick the post type, status, author, featured image, categories and tags before you publish
+* Works on Elementor sites: the post opens as one Text Editor widget (Pro imports straight into an Elementor layout)
+* Free, with no account and no monthly limit
+
+= How it works =
+
+1. Go to DocxToWP in your dashboard and drop in a .docx or .md file, or paste a Google Docs link.
+2. Check the preview. Change the title, category, tags or featured image.
+3. Publish it, or save it as a draft, pending review or private. You can schedule it from the editor afterwards.
+
+= Google Docs to WordPress =
+
+Paste the link to a Google Doc shared as "Anyone with the link" and DocxToWP brings it in with the same formatting, with the images in your Media Library. DocxToWP Pro also lets you pick private Google Docs straight from your Drive, several at once, with no sharing needed.
 
 **Everything in the free version:**
 
@@ -31,6 +53,8 @@ Markdown works the same way. Notes from Obsidian, Notion or Joplin, a README, or
 * **Footnotes and endnotes:** Numbered and linked both ways, into WordPress's own Footnotes block in the block editor, or a numbered list at the end of the post in the classic editor.
 * **Real lists:** Bulleted and numbered lists come through as proper lists, nested sub-bullets included.
 * **Tables with headers:** Header rows become real table headers, so your tables stay readable and accessible.
+* **Picture and table captions:** A caption added with Word's Insert Caption becomes the Image or Table block's own caption, not a loose paragraph under the picture.
+* **Section groups (optional):** Each heading and everything under it can go into its own section, nested by heading level, in the block editor and the classic editor, for a proper page outline you can move or style a section at a time.
 * **Embedded image extraction:** Images inside your Word document are pulled out and added to the Media Library, with the alt text you set in Word.
 * **All public post types:** Publish to Posts, Pages, or any Custom Post Type registered on your site.
 * **Full status options:** Publish immediately, save as Draft, submit for Pending Review, or mark Private.
@@ -54,6 +78,7 @@ The free plugin imports one document at a time, with no limit. Pro is for the da
 * **Keep each document's original date** when moving an archive, so old posts take their place by year instead of all landing on today.
 * **Yoast SEO and Rank Math fields** filled from templates, with per-document overrides.
 * **One-click undo of a whole batch**, plus full import history.
+* **Add sections to existing posts** in bulk, by post type, category and status, with a revision saved first and an undo for the whole run.
 * **Choose from Google Drive.** Pick private Google Docs straight from your Drive, several at once, with no sharing needed. Importing one again updates the same post.
 * **Keep newsletter and brochure layouts** as responsive columns instead of one long column.
 * **WebP image optimization**, only when it actually makes the file smaller.
@@ -62,13 +87,15 @@ Watch the bulk import, start to finish:
 
 https://youtu.be/egCNjhdjiqY
 
-Pro starts at $49/year for one site. Pro is a separate plugin, not a licence key for this one: install Pro, then deactivate this plugin, because both use the same admin menu. Your imported posts are not affected.
+Pro starts at $59/year for one site. Pro is a separate plugin, not a licence key for this one: install Pro, then deactivate this plugin, because both use the same admin menu. Your imported posts are not affected.
 
 The Upgrade screen inside the plugin compares Free and Pro side by side. [See Pro plans](https://docxtowp.com/pricing?utm_source=wporg&utm_medium=readme&utm_campaign=pro-section)
 
 = More from the developer =
 
 [BackupScope](https://wordpress.org/plugins/backupscope/) is a free WordPress backup plugin that shows what is inside a backup before you need it, and [BackupScope Storage Insights](https://wordpress.org/plugins/backupscope-storage-insights/) shows what uses your disk space, read-only. Both are listed on the plugin's More Tools screen.
+
+Documentation, screenshots and example workflows are also on GitHub: [github.com/inagaraj143/docxtowp-wordpress-plugin](https://github.com/inagaraj143/docxtowp-wordpress-plugin)
 
 == Installation ==
 
@@ -77,6 +104,12 @@ The Upgrade screen inside the plugin compares Free and Pro side by side. [See Pr
 3. Go to **DocxToWP** in the admin menu and upload your first .docx or .md file.
 
 == Frequently Asked Questions ==
+
+= Is DocxToWP free? =
+Yes. The free plugin imports Word, Markdown and shared Google Docs one at a time, with no monthly limit and no account. Pro adds private Google Docs from your Drive, bulk import of up to 100 files, Yoast SEO and Rank Math fields, and one-click undo of a whole batch.
+
+= How is DocxToWP different from Mammoth or Wordable? =
+DocxToWP works inside WordPress and takes Word, Google Docs and Markdown files. The Mammoth .docx converter plugin converts Word files only, one at a time inside the post editor. Wordable starts from Google Docs and cannot take Word files. See the full comparison at https://docxtowp.com/alternatives
 
 = What post types does this plugin support? =
 All registered public post types on your site. Posts, Pages, and any Custom Post Type. You can only create the types your user role already allows.
@@ -104,7 +137,7 @@ Yes. Open the Google Docs link tab on the upload screen and paste the link to th
 The free plugin imports one file at a time, with no limit on how many. DocxToWP Pro imports up to 100 .docx and .md files in one run, with a review step before anything is created and one-click undo of the whole batch.
 
 = How much is Pro, and how do I install it? =
-Pro starts at $49/year for one site, with plans for more sites at [docxtowp.com/pricing](https://docxtowp.com/pricing?utm_source=wporg&utm_medium=readme&utm_campaign=faq-pricing). It is a separate plugin: buy it, install the Pro .zip, deactivate this plugin, then enter your licence key under DocxToWP Pro → Licence. Your imported posts are ordinary WordPress posts and are not affected.
+Pro starts at $59/year for one site, with plans for more sites at [docxtowp.com/pricing](https://docxtowp.com/pricing?utm_source=wporg&utm_medium=readme&utm_campaign=faq-pricing). It is a separate plugin: buy it, install the Pro .zip, deactivate this plugin, then enter your licence key under DocxToWP Pro → Licence. Your imported posts are ordinary WordPress posts and are not affected.
 
 = Where does Markdown from ChatGPT, Notion or Obsidian fit? =
 Save or export it as a `.md` file and upload that. All three produce standard Markdown, which is what the importer reads. Notion's export puts images in a folder next to the file, see the previous answer for how those are handled.
@@ -120,6 +153,12 @@ They are extracted, uploaded to the Media Library, and placed inline in the post
 
 = What status options are available? =
 Publish, Draft, Pending Review, and Private. If your role cannot publish, the post is saved for review instead of being discarded.
+
+= Does it work on WordPress Multisite? =
+Yes. Network Activate it or activate it site by site. Each site imports into its own posts and Media Library, with its own settings and its own list of roles that may use it.
+
+= Does it keep picture and table captions? =
+Yes, when the caption was added with Word's References → Insert Caption, or uses the Caption style. It becomes the Image or Table block's caption, above or below as Word has it, with its figure number. Plain text under a picture that is not a caption stays a normal paragraph.
 
 = Is there an upload limit? =
 There is no limit on how many documents you can convert. A per-file size limit (10MB by default) can be changed under Settings, up to whatever your server's PHP configuration allows.
@@ -166,6 +205,18 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 9. DocxToWP Pro import history: every past bulk import with its result, and Undo for any of them
 
 == Changelog ==
+
+= 1.5.7 =
+* Added: **section groups**, a new setting that is off by default. Each Heading 2 to 6 and everything under it goes into a Group block saved as a section, with smaller headings nested inside bigger ones, so screen readers and search engines get a proper outline and you can move or style a whole section at once. Text before the first heading and the footnotes stay outside. In the classic editor the same parts go into plain `<section>` tags.
+* What's New: DocxToWP Pro 1.6.7 is out, with the same setting and a tool that adds sections to the posts you already have.
+* Changed: clearer plugin description, with a short feature list, how it works, and new answers on what is free and how DocxToWP differs from Mammoth and Wordable.
+* Changed: the plugin is now called **DocxToWP – Import Word, Google Docs & Markdown to WordPress Posts & Pages**, so it names Google Docs, which it already imports from a link. Nothing else changes, and your settings and imported posts are untouched.
+
+= 1.5.6 =
+* Added: **picture and table captions.** A caption added with Word's Insert Caption, or in the Caption style, becomes the Image or Table block's own caption, whether Word puts it above or below. Captions in a translated or custom caption style are found too. On the classic editor it is a figure with a caption.
+* Fixed: a figure number Word stores as a simple field ("Figure 1") lost its number.
+* Fixed: on WordPress Multisite with the plugin network-activated, the daily clean-up of temporary upload files now runs on every site, not only the main one.
+* What's New: section groups, footnote pop-ups and more embeds are coming next.
 
 = 1.5.5 =
 * Tested with WordPress 7.2.
@@ -350,6 +401,12 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 * Role-based access control
 
 == Upgrade Notice ==
+
+= 1.5.7 =
+New optional setting: wrap each heading and its content in a section block, for a proper page outline.
+
+= 1.5.6 =
+Captions added with Word's Insert Caption become real Image and Table block captions.
 
 = 1.5.5 =
 Tested with WordPress 7.2, and the latest Pro releases on the What's New screen.

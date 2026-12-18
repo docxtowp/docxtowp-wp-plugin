@@ -57,9 +57,18 @@ class DTPost_Publisher {
 
 			$content = DTPost_Blocks::serialize( $content );
 
+			// 1.5.7: each heading and its content in a section, when switched
+			// on. Before the Footnotes block is added, which stays outside.
+			if ( DTPost_Sections::enabled() ) {
+				$content = DTPost_Sections::wrap( $content );
+			}
+
 			if ( $notes ) {
 				$content .= DTPost_Footnotes::block_markup();
 			}
+		} elseif ( DTPost_Sections::enabled() ) {
+			// The classic editor: plain <section> tags, footnotes list outside.
+			$content = DTPost_Sections::wrap_html( $content );
 		}
 
 		// comment_status is deliberately absent: WordPress fills it from the

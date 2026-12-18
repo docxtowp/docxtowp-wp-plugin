@@ -16,6 +16,9 @@ $options = array(
 	'dtpost_max_upload_mb',
 	'dtpost_content_format',
 	'dtpost_allowed_roles',
+	'dtpost_filename_title_case',
+	'dtpost_convert_embeds',
+	'dtpost_section_groups',
 );
 
 foreach ( $options as $option ) {
