@@ -31,6 +31,16 @@ final class DTPost_Releases {
 	public static function free(): array {
 		return array(
 			array(
+				'version' => '1.5.8',
+				'date'    => __( 'December 20, 2026', 'docxtowp' ),
+				'title'   => __( 'Footnote Pop-ups', 'docxtowp' ),
+				'summary' => '',
+				'items'   => array(
+					__( 'Hover over or tap a footnote number to read the note in a small pop-up, the way Wikipedia does. The notes still sit at the end of the post.', 'docxtowp' ),
+					__( 'Works on every post with footnotes, including ones imported before. A new setting, on by default, turns it off.', 'docxtowp' ),
+				),
+			),
+			array(
 				'version' => '1.5.7',
 				'date'    => __( 'December 18, 2026', 'docxtowp' ),
 				'title'   => __( 'Section Groups', 'docxtowp' ),
@@ -123,6 +133,14 @@ final class DTPost_Releases {
 	 */
 	public static function pro(): array {
 		return array(
+			array(
+				'version' => '1.6.8',
+				'date'    => __( 'December 20, 2026', 'docxtowp' ),
+				'title'   => __( 'Footnote Pop-ups', 'docxtowp' ),
+				'items'   => array(
+					__( 'Footnote pop-ups, the same as in the free plugin, for posts built with blocks, the classic editor or an Elementor layout.', 'docxtowp' ),
+				),
+			),
 			array(
 				'version' => '1.6.7',
 				'date'    => __( 'December 18, 2026', 'docxtowp' ),
@@ -250,13 +268,6 @@ final class DTPost_Releases {
 	 */
 	public static function upcoming(): array {
 		return array(
-			array(
-				'version' => '1.5.8',
-				'product' => 'free',
-				'month'   => __( 'December 2026', 'docxtowp' ),
-				'title'   => __( 'Footnote pop-ups', 'docxtowp' ),
-				'summary' => __( 'Hover over or tap a footnote number to read the note without scrolling to the end.', 'docxtowp' ),
-			),
 			array(
 				'version' => '1.5.9',
 				'product' => 'free',

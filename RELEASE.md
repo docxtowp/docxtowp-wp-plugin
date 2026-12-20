@@ -1,8 +1,9 @@
 # Releasing to WordPress.org
 
-Current release: **1.2.3**, not yet published. **1.2.2 is already live** on
-WordPress.org (published 23 September 2026), so everything below 1.2.3 in
-this file is history, do not re-tag it.
+Current release: **1.5.8** "Footnote Pop-ups", built and tested on
+20 December 2026, to be committed to SVN by the owner. **1.5.7 is the last
+version known to be live** on WordPress.org (18 December 2026), so everything
+older in this file is history, do not re-tag it.
 
 Update the version references below when cutting a new one, or run
 `../build-svn-release.ps1`, which reads the version out of the plugin header

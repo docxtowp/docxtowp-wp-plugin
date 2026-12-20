@@ -19,6 +19,7 @@ $options = array(
 	'dtpost_filename_title_case',
 	'dtpost_convert_embeds',
 	'dtpost_section_groups',
+	'dtpost_footnote_popups',
 );
 
 foreach ( $options as $option ) {

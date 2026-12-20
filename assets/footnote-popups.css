@@ -1,0 +1,66 @@
+/*
+ * DocxToWP footnote pop-ups (Free 1.5.8, Pro 1.6.8). The same file ships in
+ * both plugins. Light on purpose: it takes the theme's font and keeps to plain
+ * colours that read on any theme.
+ */
+.docxtowp-fn-popup {
+	position: absolute;
+	z-index: 99999;
+	box-sizing: border-box;
+	max-width: 360px;
+	padding: 12px 14px;
+	background: #fff;
+	color: #1e1e1e;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+	font-family: inherit;
+	font-size: 15px;
+	line-height: 1.5;
+	text-align: left;
+	overflow-wrap: anywhere;
+}
+
+.docxtowp-fn-popup[hidden] {
+	display: none;
+}
+
+.docxtowp-fn-popup__label {
+	display: block;
+	margin-bottom: 4px;
+	color: #646970;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.docxtowp-fn-popup__body > :first-child {
+	margin-top: 0;
+}
+
+.docxtowp-fn-popup__body > :last-child {
+	margin-bottom: 0;
+}
+
+.docxtowp-fn-popup a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.docxtowp-fn-popup {
+		animation: docxtowp-fn-in 0.12s ease-out;
+	}
+
+	@keyframes docxtowp-fn-in {
+		from {
+			opacity: 0;
+			transform: translateY(2px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+}

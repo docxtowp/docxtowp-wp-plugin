@@ -4,7 +4,7 @@ Tags:              docx, word, google docs, markdown, importer
 Requires at least: 6.0
 Tested up to:      7.2
 Requires PHP:      8.0
-Stable tag:        1.5.7
+Stable tag:        1.5.8
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Donate link:       https://docxtowp.com/sponsor
@@ -50,7 +50,7 @@ Paste the link to a Google Doc shared as "Anyone with the link" and DocxToWP bri
 * **Import from a Google Docs link:** Paste the link to a shared Google Doc and it imports with its headings, lists, tables and images, no downloading and re-uploading.
 * **Markdown too:** `.md` and `.markdown` files import with headings, emphasis, links, nested lists, blockquotes, tables and fenced code blocks intact. Code becomes a real Code block, not a paragraph in a monospace font.
 * **Formatting preserved:** Headings, paragraphs, bold, italic, underline, strikethrough, superscript, subscript, blockquotes and paragraph alignment all survive the trip.
-* **Footnotes and endnotes:** Numbered and linked both ways, into WordPress's own Footnotes block in the block editor, or a numbered list at the end of the post in the classic editor.
+* **Footnotes and endnotes:** Numbered and linked both ways, into WordPress's own Footnotes block in the block editor, or a numbered list at the end of the post in the classic editor. On your site, hovering over or tapping a footnote number shows the note in a small pop-up.
 * **Real lists:** Bulleted and numbered lists come through as proper lists, nested sub-bullets included.
 * **Tables with headers:** Header rows become real table headers, so your tables stay readable and accessible.
 * **Picture and table captions:** A caption added with Word's Insert Caption becomes the Image or Table block's own caption, not a loose paragraph under the picture.
@@ -95,7 +95,7 @@ The Upgrade screen inside the plugin compares Free and Pro side by side. [See Pr
 
 [BackupScope](https://wordpress.org/plugins/backupscope/) is a free WordPress backup plugin that shows what is inside a backup before you need it, and [BackupScope Storage Insights](https://wordpress.org/plugins/backupscope-storage-insights/) shows what uses your disk space, read-only. Both are listed on the plugin's More Tools screen.
 
-Documentation, screenshots and example workflows are also on GitHub: [github.com/inagaraj143/docxtowp-wordpress-plugin](https://github.com/inagaraj143/docxtowp-wordpress-plugin)
+Documentation, screenshots and example workflows are also on GitHub: [github.com/docxtowp](https://github.com/docxtowp)
 
 == Installation ==
 
@@ -160,6 +160,9 @@ Yes. Network Activate it or activate it site by site. Each site imports into its
 = Does it keep picture and table captions? =
 Yes, when the caption was added with Word's References → Insert Caption, or uses the Caption style. It becomes the Image or Table block's caption, above or below as Word has it, with its figure number. Plain text under a picture that is not a caption stays a normal paragraph.
 
+= Can readers see a footnote without scrolling to the end? =
+Yes, from 1.5.8. On your site, hovering over a footnote number, or tapping it on a phone, shows the note in a small pop-up next to it, and a second tap jumps to the note. It works on posts imported before too and changes nothing in them. Turn it off with the Footnote pop-ups setting.
+
 = Is there an upload limit? =
 There is no limit on how many documents you can convert. A per-file size limit (10MB by default) can be changed under Settings, up to whatever your server's PHP configuration allows.
 
@@ -205,6 +208,12 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 9. DocxToWP Pro import history: every past bulk import with its result, and Undo for any of them
 
 == Changelog ==
+
+= 1.5.8 =
+* Added: **footnote pop-ups.** On your site, hover over or tap a footnote number to read the note in a small pop-up, the way Wikipedia does, without losing your place. The notes still sit at the end of the post. On a touch screen the first tap opens the pop-up and a second tap jumps to the note. Escape or a tap elsewhere closes it, and it works with the keyboard too.
+* Added: it works on every post with footnotes, in the block editor or the classic editor, including posts imported before this version and footnotes added by hand. A new setting, on by default, turns it off. Nothing in your posts is changed.
+* Added: the script loads only on a post or page that has footnotes: one small file, no jQuery.
+* What's New: DocxToWP Pro 1.6.8 is out, with the same pop-ups.
 
 = 1.5.7 =
 * Added: **section groups**, a new setting that is off by default. Each Heading 2 to 6 and everything under it goes into a Group block saved as a section, with smaller headings nested inside bigger ones, so screen readers and search engines get a proper outline and you can move or style a whole section at once. Text before the first heading and the footnotes stay outside. In the classic editor the same parts go into plain `<section>` tags.
@@ -401,6 +410,9 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 * Role-based access control
 
 == Upgrade Notice ==
+
+= 1.5.8 =
+Hover over or tap a footnote number to read the note in a pop-up, without scrolling to the end of the post.
 
 = 1.5.7 =
 New optional setting: wrap each heading and its content in a section block, for a proper page outline.

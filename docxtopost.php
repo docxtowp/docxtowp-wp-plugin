@@ -3,7 +3,7 @@
  * Plugin Name:       DocxToWP – Import Word, Google Docs & Markdown to WordPress Posts & Pages
  * Plugin URI:        https://docxtowp.com
  * Description:       Import Word (.docx), Google Docs and Markdown files into WordPress posts, pages and custom post types with preserved formatting. Upload, preview, and publish, no copy-paste needed.
- * Version:           1.5.7
+ * Version:           1.5.8
  * Author:            Nagaraj
  * Author URI:        https://twitter.com/Nagaraj_Dev143
  * License:           GPL-2.0+
@@ -30,7 +30,7 @@ if (defined('DTPOST_VERSION')) {
 	return;
 }
 
-define('DTPOST_VERSION', '1.5.7');
+define('DTPOST_VERSION', '1.5.8');
 define('DTPOST_PLUGIN_FILE', __FILE__);
 define('DTPOST_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('DTPOST_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -79,6 +79,10 @@ require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-sections.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-publisher.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-seo-check.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-releases.php';
+require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-footnote-popups.php';
+
+// Footnote pop-ups on the front end (1.5.8).
+DTPost_Footnote_Popups::init();
 
 // Activation / deactivation / uninstall.
 register_activation_hook(DTPOST_PLUGIN_FILE, 'dtpost_activate');
@@ -112,6 +116,8 @@ function dtpost_activate(): void
 		'dtpost_convert_embeds'      => 1,
 		// Off by default (1.5.7): it changes how posts are built.
 		'dtpost_section_groups'      => 0,
+		// On by default (1.5.8): it only adds a preview, nothing is saved.
+		'dtpost_footnote_popups'     => 1,
 	);
 
 	foreach ($defaults as $key => $value) {
