@@ -87,7 +87,7 @@ Watch the bulk import, start to finish:
 
 https://youtu.be/egCNjhdjiqY
 
-Pro starts at $59/year for one site. Pro is a separate plugin, not a licence key for this one: install Pro, then deactivate this plugin, because both use the same admin menu. Your imported posts are not affected.
+Pro starts at $39/year for one site. Pro is a separate plugin, not a licence key for this one: install Pro, then deactivate this plugin, because both use the same admin menu. Your imported posts are not affected.
 
 The Upgrade screen inside the plugin compares Free and Pro side by side. [See Pro plans](https://docxtowp.com/pricing?utm_source=wporg&utm_medium=readme&utm_campaign=pro-section)
 
@@ -95,7 +95,7 @@ The Upgrade screen inside the plugin compares Free and Pro side by side. [See Pr
 
 [BackupScope](https://wordpress.org/plugins/backupscope/) is a free WordPress backup plugin that shows what is inside a backup before you need it, and [BackupScope Storage Insights](https://wordpress.org/plugins/backupscope-storage-insights/) shows what uses your disk space, read-only. Both are listed on the plugin's More Tools screen.
 
-Documentation, screenshots and example workflows are also on GitHub: [github.com/docxtowp](https://github.com/docxtowp)
+Documentation, screenshots and example workflows are also on GitHub: [github.com/docxtowp/docxtowp-wordpress-free-plugin](https://github.com/docxtowp/docxtowp-wordpress-free-plugin)
 
 == Installation ==
 
@@ -137,7 +137,7 @@ Yes. Open the Google Docs link tab on the upload screen and paste the link to th
 The free plugin imports one file at a time, with no limit on how many. DocxToWP Pro imports up to 100 .docx and .md files in one run, with a review step before anything is created and one-click undo of the whole batch.
 
 = How much is Pro, and how do I install it? =
-Pro starts at $59/year for one site, with plans for more sites at [docxtowp.com/pricing](https://docxtowp.com/pricing?utm_source=wporg&utm_medium=readme&utm_campaign=faq-pricing). It is a separate plugin: buy it, install the Pro .zip, deactivate this plugin, then enter your licence key under DocxToWP Pro → Licence. Your imported posts are ordinary WordPress posts and are not affected.
+Pro starts at $39/year for one site, with plans for more sites at [docxtowp.com/pricing](https://docxtowp.com/pricing?utm_source=wporg&utm_medium=readme&utm_campaign=faq-pricing). It is a separate plugin: buy it, install the Pro .zip, deactivate this plugin, then enter your licence key under DocxToWP Pro → Licence. Your imported posts are ordinary WordPress posts and are not affected.
 
 = Where does Markdown from ChatGPT, Notion or Obsidian fit? =
 Save or export it as a `.md` file and upload that. All three produce standard Markdown, which is what the importer reads. Notion's export puts images in a folder next to the file, see the previous answer for how those are handled.
