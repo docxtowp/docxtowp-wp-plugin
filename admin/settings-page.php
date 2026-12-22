@@ -180,10 +180,10 @@ $status_options = array(
 	<div class="dtpost-setting">
 		<div class="dtpost-setting__text">
 			<label for="dtpost_convert_embeds">
-				<?php esc_html_e( 'Embed YouTube and Vimeo videos', 'docxtowp' ); ?>
+				<?php esc_html_e( 'Embed videos, music and social posts', 'docxtowp' ); ?>
 				<span class="dtpost-badge dtpost-badge--green"><?php esc_html_e( 'Recommended', 'docxtowp' ); ?></span>
 			</label>
-			<p><?php esc_html_e( 'A YouTube or Vimeo link on a line of its own becomes a playable video. A link inside a sentence stays a link. Video frames from any other site are removed, since a document should not be able to put third-party code on your site.', 'docxtowp' ); ?></p>
+			<p><?php esc_html_e( 'A YouTube, Vimeo, Dailymotion, TED, TikTok, Spotify, SoundCloud, Mixcloud, X (Twitter), Bluesky, Reddit, Pinterest, Canva, Instagram, Threads, Facebook or LinkedIn link on a line of its own becomes the video, track or post itself. A link inside a sentence stays a link. Frames from any other site are removed, since a document should not be able to put third-party code on your site.', 'docxtowp' ); ?></p>
 		</div>
 		<div class="dtpost-setting__control">
 			<label class="dtpost-switch">

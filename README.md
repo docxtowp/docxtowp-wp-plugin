@@ -4,7 +4,7 @@ Tags:              docx, word, google docs, markdown, importer
 Requires at least: 6.0
 Tested up to:      7.2
 Requires PHP:      8.0
-Stable tag:        1.5.8
+Stable tag:        1.5.9
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Donate link:       https://docxtowp.com/sponsor
@@ -55,6 +55,7 @@ Paste the link to a Google Doc shared as "Anyone with the link" and DocxToWP bri
 * **Tables with headers:** Header rows become real table headers, so your tables stay readable and accessible.
 * **Picture and table captions:** A caption added with Word's Insert Caption becomes the Image or Table block's own caption, not a loose paragraph under the picture.
 * **Section groups (optional):** Each heading and everything under it can go into its own section, nested by heading level, in the block editor and the classic editor, for a proper page outline you can move or style a section at a time.
+* **Embeds from 17 sites, 9 of them social networks:** A link on a line of its own becomes the video, track, design or post itself. Video: YouTube, Vimeo, Dailymotion, TED. Audio: Spotify, SoundCloud, Mixcloud. Design: Canva. Social posts: X, Instagram, Facebook, LinkedIn, Threads, TikTok, Bluesky, Reddit, Pinterest. A link inside a sentence stays a link.
 * **Embedded image extraction:** Images inside your Word document are pulled out and added to the Media Library, with the alt text you set in Word.
 * **All public post types:** Publish to Posts, Pages, or any Custom Post Type registered on your site.
 * **Full status options:** Publish immediately, save as Draft, submit for Pending Review, or mark Private.
@@ -208,6 +209,18 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 9. DocxToWP Pro import history: every past bulk import with its result, and Undo for any of them
 
 == Changelog ==
+
+= 1.5.9 =
+* Added: **more embeds.** A link on a line of its own now becomes the real thing for Dailymotion, TED, TikTok, Spotify (tracks, albums, playlists, podcasts), SoundCloud, Mixcloud, X/Twitter, Bluesky, Reddit, Pinterest and Canva, as well as YouTube and Vimeo. YouTube live streams and playlists are new too.
+* Added: **Instagram, Threads, Facebook and LinkedIn posts.** WordPress has no built-in embeds for these, so DocxToWP now draws each site's own public embed, with a plain link inside it if the site's script is blocked. Only the link is stored in your post. They also work for links you paste on their own line in any post, and the `dtpost_embed_handlers` filter turns them off.
+* Added: x.com links work. WordPress only knows the twitter.com address, so DocxToWP writes that one.
+* Added: Share links copied from the Facebook and Reddit apps (facebook.com/share/… and reddit.com/r/…/s/…) work too. DocxToWP looks up the post they point to once, while importing.
+* Added: links with tracking parameters (si=, utm_, igsh= and the like) embed as the clean address.
+* Added: embed code copied from Spotify, Dailymotion, Instagram, Facebook and LinkedIn becomes the same embed. Frames from any other site are still removed.
+* Changed: a provider is only embedded when your WordPress version knows it, so an older site keeps the link instead of a blank box. A link inside a sentence still stays a link.
+* Fixed: a video saved from the preview screen could open in the block editor as a Classic block instead of an Embed block. Each embed is now rebuilt when the post is saved. Posts imported before need importing again to change.
+* Fixed: Markdown files now get embeds too. Until now only Word documents did, so a YouTube link in a .md file stayed a link.
+* What's New: DocxToWP Pro 1.6.9 is out, with the same embeds, in Elementor layouts too.
 
 = 1.5.8 =
 * Added: **footnote pop-ups.** On your site, hover over or tap a footnote number to read the note in a small pop-up, the way Wikipedia does, without losing your place. The notes still sit at the end of the post. On a touch screen the first tap opens the pop-up and a second tap jumps to the note. Escape or a tap elsewhere closes it, and it works with the keyboard too.
@@ -410,6 +423,9 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 * Role-based access control
 
 == Upgrade Notice ==
+
+= 1.5.9 =
+Spotify, TikTok, X, Instagram, LinkedIn, Facebook and more: a link on its own line becomes an embed.
 
 = 1.5.8 =
 Hover over or tap a footnote number to read the note in a pop-up, without scrolling to the end of the post.

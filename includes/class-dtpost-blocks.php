@@ -86,8 +86,15 @@ class DTPost_Blocks {
 		 * below and the entire embed was silently deleted, the video
 		 * disappeared from the post with nothing to show why.
 		 */
+		//
+		// Except an embed's own delimiters (1.5.9): the figure branch below
+		// writes them again from the figure, so these are dropped rather
+		// than doubled. See DTPost_Embeds::figure_block() for why.
 		if ( XML_COMMENT_NODE === $node->nodeType ) {
 			$text = trim( (string) $node->textContent );
+			if ( class_exists( 'DTPost_Embeds' ) && preg_match( '~^/?wp:embed\b~', $text ) ) {
+				return '';
+			}
 			return str_starts_with( $text, 'wp:' ) || str_starts_with( $text, '/wp:' )
 				? '<!-- ' . $text . ' -->' . "\n"
 				: '';
@@ -110,8 +117,16 @@ class DTPost_Blocks {
 		 * second half of the comment-node branch above: that keeps the
 		 * delimiters, this keeps what sits between them.
 		 */
+		//
+		// Rebuilt whole from the figure (1.5.9) rather than trusted to the
+		// comments around it: the preview screen's classic editor can lose
+		// those, and a bare figure opens in the block editor as a Classic
+		// block. A figure that can't be read is passed through as before.
 		if ( 'figure' === $tag && str_contains( (string) $node->getAttribute( 'class' ), 'wp-block-embed' ) ) {
-			return trim( self::outer( $node ) ) . "\n";
+			$rebuilt = class_exists( 'DTPost_Embeds' )
+				? DTPost_Embeds::figure_block( (string) $node->textContent, (string) $node->getAttribute( 'class' ) )
+				: null;
+			return null !== $rebuilt ? trim( $rebuilt ) . "\n" : trim( self::outer( $node ) ) . "\n";
 		}
 
 		switch ( true ) {

@@ -31,6 +31,16 @@ final class DTPost_Releases {
 	public static function free(): array {
 		return array(
 			array(
+				'version' => '1.5.9',
+				'date'    => __( 'December 22, 2026', 'docxtowp' ),
+				'title'   => __( 'More Embeds', 'docxtowp' ),
+				'summary' => '',
+				'items'   => array(
+					__( 'A link on a line of its own becomes the real thing for Dailymotion, TED, TikTok, Spotify, SoundCloud, Mixcloud, X/Twitter, Bluesky, Reddit, Pinterest and Canva, as well as YouTube and Vimeo.', 'docxtowp' ),
+					__( 'Instagram, Threads, Facebook and LinkedIn posts too, which WordPress cannot embed on its own. A link inside a sentence stays a link.', 'docxtowp' ),
+				),
+			),
+			array(
 				'version' => '1.5.8',
 				'date'    => __( 'December 20, 2026', 'docxtowp' ),
 				'title'   => __( 'Footnote Pop-ups', 'docxtowp' ),
@@ -133,6 +143,14 @@ final class DTPost_Releases {
 	 */
 	public static function pro(): array {
 		return array(
+			array(
+				'version' => '1.6.9',
+				'date'    => __( 'December 22, 2026', 'docxtowp' ),
+				'title'   => __( 'More Embeds', 'docxtowp' ),
+				'items'   => array(
+					__( 'The same embeds as the free plugin, in Elementor layouts too: Dailymotion plays in a Video widget, and the rest are drawn in a Text Editor widget.', 'docxtowp' ),
+				),
+			),
 			array(
 				'version' => '1.6.8',
 				'date'    => __( 'December 20, 2026', 'docxtowp' ),
@@ -269,11 +287,18 @@ final class DTPost_Releases {
 	public static function upcoming(): array {
 		return array(
 			array(
-				'version' => '1.5.9',
+				'version' => '1.5.10',
 				'product' => 'free',
 				'month'   => __( 'December 2026', 'docxtowp' ),
-				'title'   => __( 'More embeds', 'docxtowp' ),
-				'summary' => __( 'Dailymotion, TED, TikTok, Spotify and SoundCloud links on their own line become embeds.', 'docxtowp' ),
+				'title'   => __( 'FAQ schema', 'docxtowp' ),
+				'summary' => __( 'A Frequently Asked Questions section in your document becomes FAQPage structured data, with the questions left on the page as you wrote them.', 'docxtowp' ),
+			),
+			array(
+				'version' => '1.5.11',
+				'product' => 'free',
+				'month'   => __( 'January 2027', 'docxtowp' ),
+				'title'   => __( 'Post templates and Block preview', 'docxtowp' ),
+				'summary' => __( 'Pick a theme template for the post on the import screen, and see the post as blocks in a new Block preview tab.', 'docxtowp' ),
 			),
 			array(
 				'version' => '1.7.0',
@@ -288,6 +313,27 @@ final class DTPost_Releases {
 				'month'   => __( 'January 2027', 'docxtowp' ),
 				'title'   => __( 'Linked documents', 'docxtowp' ),
 				'summary' => __( 'Posts remember the Google Doc they came from. When the doc changes, the update waits for your approval on the Post Updates screen.', 'docxtowp' ),
+			),
+			array(
+				'version' => '1.7.2',
+				'product' => 'pro',
+				'month'   => __( 'January 2027', 'docxtowp' ),
+				'title'   => __( 'Divi layouts', 'docxtowp' ),
+				'summary' => __( 'Import a Word document as Divi sections, rows and modules you can edit in the Divi Builder. Divi 5 first.', 'docxtowp' ),
+			),
+			array(
+				'version' => '1.7.3',
+				'product' => 'pro',
+				'month'   => __( 'January 2027', 'docxtowp' ),
+				'title'   => __( 'WPBakery layouts', 'docxtowp' ),
+				'summary' => __( 'Import a Word document as WPBakery rows, columns and elements you can edit in the page builder.', 'docxtowp' ),
+			),
+			array(
+				'version' => '1.7.4',
+				'product' => 'pro',
+				'month'   => __( 'February 2027', 'docxtowp' ),
+				'title'   => __( 'GenerateBlocks layouts', 'docxtowp' ),
+				'summary' => __( 'Turn each section of a document into GenerateBlocks containers, for GeneratePress landing pages.', 'docxtowp' ),
 			),
 		);
 	}

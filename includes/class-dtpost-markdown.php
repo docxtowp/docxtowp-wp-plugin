@@ -108,6 +108,12 @@ class DTPost_Markdown {
 		$html     = $this->rewrite_table_alignment( $html );
 		$html     = $this->clean_html( $html );
 
+		// Links on a line of their own, and embed iframes in raw HTML, become
+		// embed blocks, as in a Word import (1.5.9; Markdown skipped this
+		// step before). Before wp_kses_post(), which deletes iframes, so a
+		// recognised one is converted rather than lost.
+		$html     = DTPost_Embeds::apply( $html );
+
 		// Last, and not optional. Parsedown passes raw HTML through
 		// untouched, which is correct for Markdown and wrong for us.
 		$content = wp_kses_post( $html );

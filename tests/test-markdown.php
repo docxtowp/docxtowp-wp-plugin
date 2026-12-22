@@ -52,6 +52,10 @@ require dirname( __DIR__ ) . '/includes/lib/Parsedown.php';
 require dirname( __DIR__ ) . '/includes/class-dtpost-markdown.php';
 require dirname( __DIR__ ) . '/includes/class-dtpost-blocks.php';
 
+// The embed step (1.5.9) and the helper it calls.
+if ( ! function_exists( 'wp_json_encode' ) ) { function wp_json_encode( $d ) { return json_encode( $d ); } }
+require dirname( __DIR__ ) . '/includes/class-dtpost-embeds.php';
+
 // ── Harness ─────────────────────────────────────────────────────────────────
 
 $fail = 0;
@@ -178,6 +182,15 @@ check( 'fixture: title',                                   'DocxToPost Markdown 
 check( 'fixture: every top-level element became a block',  ! str_contains( $blocks, '<!-- wp:html -->' ), $blocks );
 check( 'fixture: block count in the expected range',       preg_match_all( '/<!-- wp:[a-z]+/', $blocks ) >= 12 );
 check( 'fixture: relative image reported',                 1 === count( $r['warnings'] ) );
+
+// ── Embeds (1.5.9 / 1.6.9): Markdown runs the same embed step as Word ───────
+$r = $md->parse( "# Embeds\n\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ\n\n<https://x.com/jack/status/20>\n\n[https://open.spotify.com/track/11dFghVXANMlKmJXsNCbNl](https://open.spotify.com/track/11dFghVXANMlKmJXsNCbNl)\n\nSee [the video](https://youtu.be/dQw4w9WgXcQ) here.\n\n<iframe src=\"https://www.linkedin.com/embed/feed/update/urn:li:share:7123456789012345678\" height=\"600\"></iframe>\n", 'x.md' );
+check( 'embeds: a bare YouTube line becomes an embed',     str_contains( $r['content'], '<!-- wp:embed {"url":"https:\/\/www.youtube.com\/watch?v=dQw4w9WgXcQ"' ), $r['content'] );
+check( 'embeds: an <autolink> x.com post becomes twitter', str_contains( $r['content'], 'is-provider-twitter' ) && str_contains( $r['content'], "\nhttps://twitter.com/jack/status/20\n" ), $r['content'] );
+check( 'embeds: a [url](url) Spotify link becomes an embed', str_contains( $r['content'], 'is-provider-spotify' ) );
+check( 'embeds: a link in a sentence stays a link',        str_contains( $r['content'], 'the video</a> here.' ) );
+check( 'embeds: a LinkedIn iframe survives as an embed',   str_contains( $r['content'], 'is-provider-linkedin' ) && ! str_contains( $r['content'], '<iframe' ), $r['content'] );
+check( 'embeds: block comments survive wp_kses_post()',    4 === substr_count( $r['content'], '<!-- /wp:embed -->' ), $r['content'] );
 
 printf( "\n  %d passed, %d failed.\n", $pass, $fail );
 exit( 0 === $fail ? 0 : 1 );

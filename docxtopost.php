@@ -3,7 +3,7 @@
  * Plugin Name:       DocxToWP – Import Word, Google Docs & Markdown to WordPress Posts & Pages
  * Plugin URI:        https://docxtowp.com
  * Description:       Import Word (.docx), Google Docs and Markdown files into WordPress posts, pages and custom post types with preserved formatting. Upload, preview, and publish, no copy-paste needed.
- * Version:           1.5.8
+ * Version:           1.5.9
  * Author:            Nagaraj
  * Author URI:        https://twitter.com/Nagaraj_Dev143
  * License:           GPL-2.0+
@@ -30,7 +30,7 @@ if (defined('DTPOST_VERSION')) {
 	return;
 }
 
-define('DTPOST_VERSION', '1.5.8');
+define('DTPOST_VERSION', '1.5.9');
 define('DTPOST_PLUGIN_FILE', __FILE__);
 define('DTPOST_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('DTPOST_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -840,6 +840,8 @@ function dtpost_clean_temp_dir(): void
 
 // Bootstrap admin.
 add_action('plugins_loaded', 'dtpost_load_textdomain');
+// Draws Instagram, Threads, Facebook and LinkedIn embeds, which WordPress has no oEmbed for.
+add_action('init', array('DTPost_Embeds', 'register_handlers'));
 add_action('admin_menu', 'dtpost_register_admin_menu');
 add_action('admin_enqueue_scripts', 'dtpost_enqueue_admin_assets');
 
