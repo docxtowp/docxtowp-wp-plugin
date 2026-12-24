@@ -4,7 +4,7 @@ Tags:              docx, word, google docs, markdown, importer
 Requires at least: 6.0
 Tested up to:      7.2
 Requires PHP:      8.0
-Stable tag:        1.5.11
+Stable tag:        1.5.12
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Donate link:       https://docxtowp.com/sponsor
@@ -25,7 +25,7 @@ Markdown works the same way. Notes from Obsidian, Notion or Joplin, a README, or
 * Import from a Google Docs link, with no downloading and re-uploading
 * Import Markdown (.md) files from Obsidian, Notion, Joplin or ChatGPT
 * Headings, lists, tables, links and footnotes become real block editor blocks
-* Images go into your Media Library, with their alt text
+* Images go into your Media Library, with their alt text, including ones linked from other sites
 * Picture and table captions are kept
 * Pick the post type, template, status, author, featured image, categories and tags before you publish
 * A Block preview shows the post as blocks before anything is saved
@@ -59,6 +59,7 @@ Paste the link to a Google Doc shared as "Anyone with the link" and DocxToWP bri
 * **Embeds from 17 sites, 9 of them social networks:** A link on a line of its own becomes the video, track, design or post itself. Video: YouTube, Vimeo, Dailymotion, TED. Audio: Spotify, SoundCloud, Mixcloud. Design: Canva. Social posts: X, Instagram, Facebook, LinkedIn, Threads, TikTok, Bluesky, Reddit, Pinterest. A link inside a sentence stays a link.
 * **FAQ schema:** A heading such as FAQs or Frequently asked questions, with questions and answers under it, becomes FAQPage structured data that search engines and AI assistants can read. The questions stay on the page as you wrote them.
 * **Embedded image extraction:** Images inside your Word document are pulled out and added to the Media Library, with the alt text you set in Word.
+* **Linked images saved to your site:** A picture that loads from another site by its web address is downloaded to your Media Library during the import, so your post keeps it if the other site removes it. An image address on a line of its own becomes the picture. You can turn this off in Settings.
 * **All public post types:** Publish to Posts, Pages, or any Custom Post Type registered on your site.
 * **Full status options:** Publish immediately, save as Draft, submit for Pending Review, or mark Private.
 * **Preview before you publish:** Read and edit the converted document first. A Block preview tab shows the post as blocks, with your theme's editor styles and your latest edits, before anything is saved.
@@ -132,7 +133,7 @@ Keeping those is what layout-preserving import in [DocxToWP Pro](https://docxtow
 = Can I import Markdown files? =
 Yes. Upload a `.md` or `.markdown` file the same way you would a .docx. Headings, paragraphs, bold, italic, strikethrough, links, nested lists, blockquotes, tables, horizontal rules and fenced code blocks are all supported, code blocks become real Code blocks in the editor. The first `# Heading` becomes the post title; if there is none, the filename is used.
 
-Front matter (the `---` block some tools put at the top) is removed rather than shown in the post. Its `title:` is used as the post title, and `slug`, `excerpt`, `tags` and `categories` fill in the preview screen, where you can change them. A category your site does not have yet is marked "new" and created when you publish, unless you untick it. Other keys, such as dates, are not read. Images with a full `https://` URL are kept as external images. Images with a relative path like `images/photo.jpg` cannot be resolved from a single uploaded file, so they are left out and the preview screen tells you which ones, upload them to the Media Library and add them in the editor.
+Front matter (the `---` block some tools put at the top) is removed rather than shown in the post. Its `title:` is used as the post title, and `slug`, `excerpt`, `tags` and `categories` fill in the preview screen, where you can change them. A category your site does not have yet is marked "new" and created when you publish, unless you untick it. Other keys, such as dates, are not read. Images with a full web address are downloaded to your Media Library, unless you turn that off in Settings. Images with a relative path like `images/photo.jpg` cannot be resolved from a single uploaded file, so they are left out and the preview screen tells you which ones, upload them to the Media Library and add them in the editor.
 
 = Can I import from Google Docs? =
 Yes. Open the Google Docs link tab on the upload screen and paste the link to the document. It has to be shared as "Anyone with the link" (view access is enough), because the plugin downloads it the way a browser with the link would. In DocxToWP Pro you can also choose private documents straight from Google Drive, several at once, with no sharing needed.
@@ -177,7 +178,7 @@ No. By default the plugin looks at which editor your post type actually uses and
 Not any more. Each paragraph, heading, list, image, table and quote becomes its own block, so you can drag, duplicate and edit them the same as anything you wrote in the editor. Anything with no block equivalent is kept intact in an HTML block rather than being dropped.
 
 = Does the plugin send my documents anywhere? =
-No. Everything is parsed on your own server, and your documents, their contents and the posts they become never leave your site. The plugin makes outbound requests only when you ask for them: importing from a Google Docs link downloads that document from docs.google.com, and the Get release news and Feature request forms send what you typed to docxtowp.com when you click their button. See External services below.
+No. Everything is parsed on your own server, and your documents, their contents and the posts they become never leave your site. The plugin makes outbound requests only when you ask for them: importing from a Google Docs link downloads that document from docs.google.com, importing a document that links to images on other sites downloads those images, and the Get release news and Feature request forms send what you typed to docxtowp.com when you click their button. See External services below.
 
 = What happens when I click one of the links to docxtowp.com? =
 It opens our site in a new tab, and as with any link you click anywhere on the web, your browser tells that site which page you came from. WordPress sends only the address of your site, never the full admin URL. We use it to see which sites find the upgrade pages useful.
@@ -186,11 +187,13 @@ If you would rather not send it, right-click the link and copy it instead of cli
 
 == External services ==
 
-This plugin connects to two external services, each only when you use the feature that needs it.
+This plugin connects to two external services, and to the sites of images linked in your documents, each only when you use the feature that needs it.
 
 **Google Docs (docs.google.com)**, to import a document from a Google Docs link. When you paste a link on the Google Docs link tab and click Convert & Preview, your site requests that one document from Google as a Word (.docx) file: `https://docs.google.com/document/d/{document id}/export?format=docx`. The request contains only the document's id, taken from the link you pasted, plus what any web request carries, such as your server's IP address. No account details, no site data and none of your other content are sent. Nothing is sent to Google if you do not use this feature.
 
 The service is provided by Google: [Terms of Service](https://policies.google.com/terms), [Privacy Policy](https://policies.google.com/privacy).
+
+**The sites of images linked in your document**, to save those images to your Media Library. When you import a document that contains the web address of an image on another site, as a picture or on a line of its own, your site requests that image from that address, once. The request contains the address as written in your document, plus what any web request carries, such as your server's IP address, and names this plugin and its version. No account details, no site data and none of your other content are sent. Which sites these are depends only on your document, and their own terms and privacy policies apply. Nothing is requested if your document links to no images, or if you turn off "Save linked images" under Settings.
 
 **DocxToWP (docxtowp.com)**, for two optional forms. Nothing is sent to docxtowp.com unless you fill in one of them and click its button. Neither sends your site's address, your documents or your content.
 
@@ -212,6 +215,14 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 9. DocxToWP Pro import history: every past bulk import with its result, and Undo for any of them
 
 == Changelog ==
+
+= 1.5.12 =
+* Added: **linked images are saved to your Media Library.** A picture that loads from another site by its web address, in Markdown or in Word, is downloaded once during the import and the post uses your own copy. JPEG, PNG, GIF and WebP.
+* Added: an image address on a line of its own becomes the picture. An address inside a sentence, or a link with other words, stays a link.
+* Added: a "Save linked images" setting, on by default. Turn it off to leave linked images where they are.
+* Fixed: a picture inserted in Word with "Link to File" from a web address was left out of the post.
+* Note: an image that cannot be downloaded keeps its web address and the preview tells you which one. It never stops the import. Up to 30 images are downloaded per document.
+* What's New: DocxToWP Pro 1.6.13 does the same for every document in a bulk import, with WebP conversion.
 
 = 1.5.11 =
 * Added: **post templates.** A Template menu on the preview screen lists the templates your theme offers for the chosen post type, such as a full-width layout. It works with classic themes, block themes and templates added by plugins. Leave it on Default and nothing changes. The menu is hidden when your theme has no templates for that post type.
@@ -441,6 +452,9 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 * Role-based access control
 
 == Upgrade Notice ==
+
+= 1.5.12 =
+Images linked from other sites are now saved to your Media Library when you import a document. Turn this off under Settings if you do not want it.
 
 = 1.5.11 =
 Pick a theme template for the post, and see it as blocks before you save. Also fixes edits lost from the Text tab.

@@ -30,6 +30,7 @@ if ( isset( $_POST['dtpost_settings_nonce'] ) && wp_verify_nonce( sanitize_key( 
 		in_array( $new_title_case, DTPost_Title::modes(), true ) ? $new_title_case : DTPost_Title::SENTENCE
 	);
 	update_option( 'dtpost_convert_embeds', isset( $_POST['dtpost_convert_embeds'] ) ? 1 : 0 );
+	update_option( DTPost_Linked_Images::OPT, isset( $_POST[ DTPost_Linked_Images::OPT ] ) ? 1 : 0 );
 	update_option( DTPost_Sections::OPT, isset( $_POST[ DTPost_Sections::OPT ] ) ? 1 : 0 );
 	update_option( DTPost_Footnote_Popups::OPT, isset( $_POST[ DTPost_Footnote_Popups::OPT ] ) ? 1 : 0 );
 	update_option( DTPost_Faq_Schema::OPT, isset( $_POST[ DTPost_Faq_Schema::OPT ] ) ? 1 : 0 );
@@ -190,6 +191,23 @@ $status_options = array(
 			<label class="dtpost-switch">
 				<input type="checkbox" id="dtpost_convert_embeds" name="dtpost_convert_embeds" value="1"
 					<?php checked( 1, (int) get_option( 'dtpost_convert_embeds', 1 ) ); ?>>
+				<span class="dtpost-switch__track" aria-hidden="true"></span>
+			</label>
+		</div>
+	</div>
+
+	<div class="dtpost-setting">
+		<div class="dtpost-setting__text">
+			<label for="<?php echo esc_attr( DTPost_Linked_Images::OPT ); ?>">
+				<?php esc_html_e( 'Save linked images', 'docxtowp' ); ?>
+				<span class="dtpost-badge dtpost-badge--green"><?php esc_html_e( 'Recommended', 'docxtowp' ); ?></span>
+			</label>
+			<p><?php esc_html_e( 'A picture that loads from another site, by its web address, is downloaded to your Media Library during the import, so the post keeps it if the other site moves or removes it. An image address on a line of its own becomes the picture too. JPEG, PNG, GIF and WebP. One that cannot be downloaded stays as it was, and the preview tells you. Only import pictures you have the right to use.', 'docxtowp' ); ?></p>
+		</div>
+		<div class="dtpost-setting__control">
+			<label class="dtpost-switch">
+				<input type="checkbox" id="<?php echo esc_attr( DTPost_Linked_Images::OPT ); ?>" name="<?php echo esc_attr( DTPost_Linked_Images::OPT ); ?>" value="1"
+					<?php checked( DTPost_Linked_Images::enabled() ); ?>>
 				<span class="dtpost-switch__track" aria-hidden="true"></span>
 			</label>
 		</div>

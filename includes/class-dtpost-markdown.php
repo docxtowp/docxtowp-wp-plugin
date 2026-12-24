@@ -30,7 +30,8 @@
  *   - Images with a relative path are removed and reported. A single
  *     uploaded file has nothing to resolve `images/hero.jpg` against, and a
  *     broken <img> in the post is worse than an honest notice on the
- *     preview screen. Absolute http(s) URLs are kept as external images.
+ *     preview screen. Absolute http(s) URLs are kept here, and saved to the
+ *     Media Library afterwards by the Linked_Images class.
  *   - Table cell alignment is rewritten from the inline style Parsedown
  *     emits into the class + data attribute the core table block reads, so
  *     it survives into the editor instead of invalidating the block.

@@ -31,6 +31,16 @@ final class DTPost_Releases {
 	public static function free(): array {
 		return array(
 			array(
+				'version' => '1.5.12',
+				'date'    => __( 'January 1, 2027', 'docxtowp' ),
+				'title'   => __( 'Image Links', 'docxtowp' ),
+				'summary' => '',
+				'items'   => array(
+					__( 'A picture linked by its web address, in Markdown or in Word, is downloaded once and the post uses your own copy. If the other site moves or removes it, your post keeps it.', 'docxtowp' ),
+					__( 'An image address on a line of its own becomes the picture. One that cannot be downloaded stays as it was, and the preview tells you. Turn it off under Settings, Save linked images.', 'docxtowp' ),
+				),
+			),
+			array(
 				'version' => '1.5.11',
 				'date'    => __( 'December 26, 2026', 'docxtowp' ),
 				'title'   => __( 'Post Templates and Block Preview', 'docxtowp' ),
@@ -163,6 +173,22 @@ final class DTPost_Releases {
 	 */
 	public static function pro(): array {
 		return array(
+			array(
+				'version' => '1.6.13',
+				'date'    => __( 'January 1, 2027', 'docxtowp' ),
+				'title'   => __( 'Image Links', 'docxtowp' ),
+				'items'   => array(
+					__( 'The same as the free plugin, for every document in a bulk import too, with WebP conversion and no second copy of a picture you already have.', 'docxtowp' ),
+				),
+			),
+			array(
+				'version' => '1.6.12',
+				'date'    => __( 'December 28, 2026', 'docxtowp' ),
+				'title'   => __( 'Custom Fields and ACF', 'docxtowp' ),
+				'items'   => array(
+					__( 'A line such as Price: 49 in the document fills the custom field you matched it to, in WordPress or in Advanced Custom Fields.', 'docxtowp' ),
+				),
+			),
 			array(
 				'version' => '1.6.11',
 				'date'    => __( 'December 26, 2026', 'docxtowp' ),
@@ -323,18 +349,11 @@ final class DTPost_Releases {
 	public static function upcoming(): array {
 		return array(
 			array(
-				'version' => '1.6.12',
-				'product' => 'pro',
-				'month'   => __( 'December 2026', 'docxtowp' ),
-				'title'   => __( 'Custom fields and ACF', 'docxtowp' ),
-				'summary' => __( 'A line such as Price: 49 in the document fills the custom field you matched it to, in WordPress or in Advanced Custom Fields.', 'docxtowp' ),
-			),
-			array(
-				'version' => '1.6.13',
+				'version' => '1.6.14',
 				'product' => 'pro',
 				'month'   => __( 'January 2027', 'docxtowp' ),
-				'title'   => __( 'SEOPress, AIOSEO and image links', 'docxtowp' ),
-				'summary' => __( 'The SEO block fills in SEOPress and AIOSEO too, and an image address on its own line is downloaded into the Media Library.', 'docxtowp' ),
+				'title'   => __( 'More SEO plugins', 'docxtowp' ),
+				'summary' => __( 'The SEO title, meta description and focus keyphrase in the document fill in AIOSEO, SEOPress, SiteSEO and SureRank too, as they do Yoast SEO and Rank Math.', 'docxtowp' ),
 			),
 			array(
 				'version' => '1.7.0',

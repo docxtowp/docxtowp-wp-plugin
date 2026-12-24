@@ -3,7 +3,7 @@
  * Plugin Name:       DocxToWP – Import Word, Google Docs & Markdown to WordPress Posts & Pages
  * Plugin URI:        https://docxtowp.com
  * Description:       Import Word (.docx), Google Docs and Markdown files into WordPress posts, pages and custom post types with preserved formatting. Upload, preview, and publish, no copy-paste needed.
- * Version:           1.5.11
+ * Version:           1.5.12
  * Author:            Nagaraj
  * Author URI:        https://twitter.com/Nagaraj_Dev143
  * License:           GPL-2.0+
@@ -30,7 +30,7 @@ if (defined('DTPOST_VERSION')) {
 	return;
 }
 
-define('DTPOST_VERSION', '1.5.11');
+define('DTPOST_VERSION', '1.5.12');
 define('DTPOST_PLUGIN_FILE', __FILE__);
 define('DTPOST_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('DTPOST_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -65,6 +65,8 @@ if (file_exists(DTPOST_PLUGIN_DIR . 'vendor/autoload.php')) {
 // Core includes.
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-permissions.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-image.php';
+require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-image-fetch.php';
+require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-linked-images.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-media-source.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-google-docs.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-title.php';
@@ -120,6 +122,8 @@ function dtpost_activate(): void
 		// On by default: a pasted video URL that stays a link is the
 		// surprising outcome, not the embed.
 		'dtpost_convert_embeds'      => 1,
+		// On by default (1.5.12), like the pictures stored in a Word file.
+		'dtpost_download_images'     => 1,
 		// Off by default (1.5.7): it changes how posts are built.
 		'dtpost_section_groups'      => 0,
 		// On by default (1.5.8): it only adds a preview, nothing is saved.
@@ -2032,6 +2036,11 @@ function dtpost_ajax_upload_docx(): void
 			}
 		}
 
+		// Images linked by web address, saved to the Media Library (1.5.12).
+		$linked             = DTPost_Linked_Images::apply((string) $result['content']);
+		$result['content']  = $linked['content'];
+		$result['warnings'] = array_merge((array) ($result['warnings'] ?? array()), $linked['warnings']);
+
 		// Handle featured image, sanitize each field before passing to the handler.
 		$featured_image_id = 0;
 		if (
@@ -2066,8 +2075,8 @@ function dtpost_ajax_upload_docx(): void
 				'content' => $result['content'],
 				'featured_image_id' => $featured_image_id,
 				'source' => $source,
-				// Things the parser had to leave out, shown on the preview screen.
-				// Only the Markdown parser produces any today.
+				// Things the parser had to leave out, and linked images that could
+				// not be downloaded, shown on the preview screen.
 				'warnings' => array_values(array_filter(array_map('strval', (array) ($result['warnings'] ?? array())))),
 				// What the document says about itself (1.4.3): front matter, or a
 				// Word file's Keywords. Filled into the preview screen.

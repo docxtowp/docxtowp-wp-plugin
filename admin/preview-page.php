@@ -373,7 +373,7 @@ $status_options = array(
 	if ( ! empty( $dtpost_warnings ) ) :
 		?>
 	<div class="notice notice-warning inline dtpost-parse-warning">
-		<p><strong><?php esc_html_e( 'Some of the document could not be imported.', 'docxtowp' ); ?></strong></p>
+		<p><strong><?php esc_html_e( 'Some of the document needs a look.', 'docxtowp' ); ?></strong></p>
 		<ul>
 			<?php foreach ( $dtpost_warnings as $dtpost_warning ) : ?>
 			<li><?php echo esc_html( $dtpost_warning ); ?></li>

@@ -18,6 +18,7 @@ $options = array(
 	'dtpost_allowed_roles',
 	'dtpost_filename_title_case',
 	'dtpost_convert_embeds',
+	'dtpost_download_images',
 	'dtpost_section_groups',
 	'dtpost_footnote_popups',
 	'dtpost_faq_schema',

@@ -31,6 +31,9 @@ class DTPost_Parser {
 	/** rId → filename map built from word/_rels/document.xml.rels */
 	private array $image_rids = [];
 
+	/** rId → web address, for pictures Word links to instead of storing. */
+	private array $image_links = [];
+
 	/**
 	 * styleId → heading level (1–6), built from word/styles.xml.
 	 *
@@ -907,11 +910,14 @@ class DTPost_Parser {
 			$rId = $blip->getAttribute( 'r:embed' );
 		}
 
-		if ( '' === $rId || ! isset( $this->image_rids[ $rId ] ) ) {
+		// Inserted with "Link to File": an address instead of a stored picture.
+		// With "Insert and Link" there are both, and the stored one is used.
+		$link = $this->image_links[ $blip->getAttributeNS( self::R_NS, 'link' ) ] ?? $this->image_links[ $rId ] ?? '';
+		if ( ! isset( $this->image_rids[ $rId ] ) && '' === $link ) {
 			return '';
 		}
 
-		$filename = $this->image_rids[ $rId ];
+		$filename = $this->image_rids[ $rId ] ?? '';
 
 		// Try to get description from <wp:docPr descr="..."> for alt text.
 		$ns_wp    = 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
@@ -921,7 +927,18 @@ class DTPost_Parser {
 			$alt = $docPrs->item(0)->getAttribute( 'descr' );
 		}
 
+		if ( '' === $filename ) {
+			return $this->linked_picture( $link, $alt );
+		}
 		return '<img data-docx-img="' . esc_attr( $filename ) . '" alt="' . esc_attr( $alt ) . '">';
+	}
+
+	/**
+	 * A picture that is only a web address in the document. DTPost_Linked_Images
+	 * then saves it to the Media Library.
+	 */
+	private function linked_picture( string $url, string $alt ): string {
+		return '<img src="' . esc_url( $url ) . '" alt="' . esc_attr( $alt ) . '">';
 	}
 
 	// ── Pict (legacy VML) ──────────────────────────────────────────────────────
@@ -938,6 +955,9 @@ class DTPost_Parser {
 		$rId     = $imgdata->getAttributeNS( self::R_NS, 'id' );
 		if ( '' === $rId ) { $rId = $imgdata->getAttribute( 'r:id' ); }
 
+		if ( isset( $this->image_links[ $rId ] ) ) {
+			return $this->linked_picture( $this->image_links[ $rId ], '' );
+		}
 		if ( '' === $rId || ! isset( $this->image_rids[ $rId ] ) ) {
 			return '';
 		}
@@ -1166,7 +1186,8 @@ class DTPost_Parser {
 	 * @return array<string,string>  rId => bare filename (e.g. "image1.jpeg")
 	 */
 	private function build_image_rid_map( string $rels_xml ): array {
-		$map = [];
+		$map               = [];
+		$this->image_links = [];
 		if ( empty( $rels_xml ) ) { return $map; }
 		libxml_use_internal_errors( true );
 		$dom = new DOMDocument();
@@ -1179,6 +1200,13 @@ class DTPost_Parser {
 
 			// image relationships look like: .../image or .../hdphoto
 			if ( preg_match( '#/image$|/hdphoto$#i', $type ) ) {
+				if ( 'External' === $rel->getAttribute( 'TargetMode' ) ) {
+					// A file on the author's own computer cannot be fetched.
+					if ( preg_match( '#^https?://#i', $target ) ) {
+						$this->image_links[ $id ] = $target;
+					}
+					continue;
+				}
 				// Target is typically "media/image1.jpeg" (relative to word/)
 				$filename = basename( $target );
 				$map[ $id ] = $filename;
