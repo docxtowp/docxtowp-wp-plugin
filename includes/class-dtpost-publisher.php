@@ -39,36 +39,18 @@ class DTPost_Publisher {
 			? $requested_status
 			: 'draft';
 
-		// Sanitise first, then add block delimiters. Doing it in this order
-		// keeps wp_kses_post() working on ordinary HTML, which is what it is
-		// built for, and leaves the delimiters we generate untouched.
-		$content = wp_kses_post( $data['content'] ?? '' );
-		$meta    = array();
+		$prepared = self::prepare_content( (string) ( $data['content'] ?? '' ), $post_type );
+		$content  = $prepared['content'];
+		$meta     = array();
+		if ( $prepared['notes'] ) {
+			$meta['footnotes'] = DTPost_Footnotes::meta_value( $prepared['notes']['notes'] );
+		}
 
-		if ( function_exists( 'dtpost_use_block_format' ) && dtpost_use_block_format( $post_type ) ) {
-			// Footnotes become core's Footnotes block where this post type has
-			// it. Otherwise, and in the classic editor, they stay the numbered
-			// list the parser made, which links both ways on its own.
-			$notes = DTPost_Footnotes::core_available( $post_type ) ? DTPost_Footnotes::to_core( $content ) : null;
-			if ( $notes ) {
-				$content           = $notes['content'];
-				$meta['footnotes'] = DTPost_Footnotes::meta_value( $notes['notes'] );
-			}
-
-			$content = DTPost_Blocks::serialize( $content );
-
-			// 1.5.7: each heading and its content in a section, when switched
-			// on. Before the Footnotes block is added, which stays outside.
-			if ( DTPost_Sections::enabled() ) {
-				$content = DTPost_Sections::wrap( $content );
-			}
-
-			if ( $notes ) {
-				$content .= DTPost_Footnotes::block_markup();
-			}
-		} elseif ( DTPost_Sections::enabled() ) {
-			// The classic editor: plain <section> tags, footnotes list outside.
-			$content = DTPost_Sections::wrap_html( $content );
+		// 1.5.11: the post template chosen on the preview screen. As meta, so
+		// it is in place before WordPress announces the save.
+		$template = DTPost_Templates::valid( $data['template'] ?? '', $post_type );
+		if ( '' !== $template ) {
+			$meta[ DTPost_Templates::META ] = wp_slash( $template );
 		}
 
 		// 1.5.10: mark a post whose document has an FAQ section, so its page
@@ -137,5 +119,52 @@ class DTPost_Publisher {
 		// wp_publish_post() for a post that is already published.
 
 		return $post_id;
+	}
+
+	/**
+	 * Imported HTML as it is saved: sanitised, then made into blocks where the
+	 * post type uses the block editor. publish() and the Block preview tab both
+	 * come through here, so what the preview shows is what is saved.
+	 *
+	 * Sanitise first, then add block delimiters. Doing it in this order keeps
+	 * wp_kses_post() working on ordinary HTML, which is what it is built for,
+	 * and leaves the delimiters we generate untouched.
+	 *
+	 * @return array{content:string,notes:?array} `notes` is the footnotes moved
+	 *         into core's Footnotes block, or null.
+	 */
+	public static function prepare_content( string $html, string $post_type ): array {
+		$content = wp_kses_post( $html );
+		$notes   = null;
+
+		if ( function_exists( 'dtpost_use_block_format' ) && dtpost_use_block_format( $post_type ) ) {
+			// Footnotes become core's Footnotes block where this post type has
+			// it. Otherwise, and in the classic editor, they stay the numbered
+			// list the parser made, which links both ways on its own.
+			$notes = DTPost_Footnotes::core_available( $post_type ) ? DTPost_Footnotes::to_core( $content ) : null;
+			if ( $notes ) {
+				$content = $notes['content'];
+			}
+
+			$content = DTPost_Blocks::serialize( $content );
+
+			// 1.5.7: each heading and its content in a section, when switched
+			// on. Before the Footnotes block is added, which stays outside.
+			if ( DTPost_Sections::enabled() ) {
+				$content = DTPost_Sections::wrap( $content );
+			}
+
+			if ( $notes ) {
+				$content .= DTPost_Footnotes::block_markup();
+			}
+		} elseif ( DTPost_Sections::enabled() ) {
+			// The classic editor: plain <section> tags, footnotes list outside.
+			$content = DTPost_Sections::wrap_html( $content );
+		}
+
+		return array(
+			'content' => $content,
+			'notes'   => $notes,
+		);
 	}
 }

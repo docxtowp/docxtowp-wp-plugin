@@ -31,6 +31,16 @@ final class DTPost_Releases {
 	public static function free(): array {
 		return array(
 			array(
+				'version' => '1.5.11',
+				'date'    => __( 'December 26, 2026', 'docxtowp' ),
+				'title'   => __( 'Post Templates and Block Preview', 'docxtowp' ),
+				'summary' => '',
+				'items'   => array(
+					__( 'Pick one of your theme’s templates for the post, such as a full-width layout, on the preview screen. Leave it on Default and nothing changes.', 'docxtowp' ),
+					__( 'A Block preview tab shows the post as the blocks it will be saved as, with your theme’s editor styles and your latest edits, before anything is saved.', 'docxtowp' ),
+				),
+			),
+			array(
 				'version' => '1.5.10',
 				'date'    => __( 'December 24, 2026', 'docxtowp' ),
 				'title'   => __( 'FAQ Schema', 'docxtowp' ),
@@ -153,6 +163,14 @@ final class DTPost_Releases {
 	 */
 	public static function pro(): array {
 		return array(
+			array(
+				'version' => '1.6.11',
+				'date'    => __( 'December 26, 2026', 'docxtowp' ),
+				'title'   => __( 'Post Templates and Block Preview', 'docxtowp' ),
+				'items'   => array(
+					__( 'The same template menu and Block preview as the free plugin, and one template for a whole bulk import.', 'docxtowp' ),
+				),
+			),
 			array(
 				'version' => '1.6.10',
 				'date'    => __( 'December 24, 2026', 'docxtowp' ),
@@ -305,11 +323,18 @@ final class DTPost_Releases {
 	public static function upcoming(): array {
 		return array(
 			array(
-				'version' => '1.5.11',
-				'product' => 'free',
+				'version' => '1.6.12',
+				'product' => 'pro',
+				'month'   => __( 'December 2026', 'docxtowp' ),
+				'title'   => __( 'Custom fields and ACF', 'docxtowp' ),
+				'summary' => __( 'A line such as Price: 49 in the document fills the custom field you matched it to, in WordPress or in Advanced Custom Fields.', 'docxtowp' ),
+			),
+			array(
+				'version' => '1.6.13',
+				'product' => 'pro',
 				'month'   => __( 'January 2027', 'docxtowp' ),
-				'title'   => __( 'Post templates and Block preview', 'docxtowp' ),
-				'summary' => __( 'Pick a theme template for the post on the import screen, and see the post as blocks in a new Block preview tab.', 'docxtowp' ),
+				'title'   => __( 'SEOPress, AIOSEO and image links', 'docxtowp' ),
+				'summary' => __( 'The SEO block fills in SEOPress and AIOSEO too, and an image address on its own line is downloaded into the Media Library.', 'docxtowp' ),
 			),
 			array(
 				'version' => '1.7.0',

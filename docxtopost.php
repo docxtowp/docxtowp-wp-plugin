@@ -3,7 +3,7 @@
  * Plugin Name:       DocxToWP – Import Word, Google Docs & Markdown to WordPress Posts & Pages
  * Plugin URI:        https://docxtowp.com
  * Description:       Import Word (.docx), Google Docs and Markdown files into WordPress posts, pages and custom post types with preserved formatting. Upload, preview, and publish, no copy-paste needed.
- * Version:           1.5.10
+ * Version:           1.5.11
  * Author:            Nagaraj
  * Author URI:        https://twitter.com/Nagaraj_Dev143
  * License:           GPL-2.0+
@@ -30,7 +30,7 @@ if (defined('DTPOST_VERSION')) {
 	return;
 }
 
-define('DTPOST_VERSION', '1.5.10');
+define('DTPOST_VERSION', '1.5.11');
 define('DTPOST_PLUGIN_FILE', __FILE__);
 define('DTPOST_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('DTPOST_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -76,7 +76,9 @@ require_once DTPOST_PLUGIN_DIR . 'includes/lib/Parsedown.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-markdown.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-blocks.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-sections.php';
+require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-templates.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-publisher.php';
+require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-block-preview.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-seo-check.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-releases.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-footnote-popups.php';
@@ -867,6 +869,7 @@ add_action('wp_ajax_dtpost_clear_temp', 'dtpost_ajax_clear_temp');
 add_action('wp_ajax_dtpost_dismiss_notice', 'dtpost_ajax_dismiss_notice');
 add_action('wp_ajax_dtpost_trash_post', 'dtpost_ajax_trash_post');
 add_action('wp_ajax_dtpost_seo_check', 'dtpost_ajax_seo_check');
+add_action('wp_ajax_dtpost_block_preview', 'dtpost_ajax_block_preview');
 add_action('wp_ajax_dtpost_notify_signup', 'dtpost_ajax_notify_signup');
 add_action('wp_ajax_dtpost_feature_request', 'dtpost_ajax_feature_request');
 
@@ -1675,6 +1678,25 @@ function dtpost_enqueue_admin_assets(string $hook): void
 			'bulk_url' => admin_url('admin.php?page=dtpost-bulk'),
 		)
 	);
+
+	// The Block preview tab, only while there is a document to preview.
+	if ('dtpost-preview' === $page && get_transient('dtpost_session_' . get_current_user_id())) {
+		$block_types = DTPost_Block_Preview::types(array_keys($post_types));
+		if ($block_types) {
+			DTPost_Block_Preview::enqueue(
+				DTPOST_PLUGIN_URL,
+				DTPOST_VERSION,
+				array(
+					'action' => 'dtpost_block_preview',
+					'nonce' => wp_create_nonce('dtpost_nonce'),
+					'types' => $block_types,
+					'editor' => 'dtpost_content_editor',
+					'type_field' => '#dtpost-post-type',
+					'title_field' => '#dtpost-post-title',
+				)
+			);
+		}
+	}
 }
 
 // Page render callbacks, delegate to admin include files.
@@ -2139,6 +2161,8 @@ function dtpost_ajax_publish_post(): void
 			'status' => $status,
 			'slug' => sanitize_title(wp_unslash($_POST['post_slug'] ?? '')), // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			'featured_image_id' => absint($session['featured_image_id']),
+			// The publisher checks it against the templates the theme has.
+			'template' => sanitize_text_field(wp_unslash($_POST['post_template'] ?? '')), // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		);
 
 		$publisher = new DTPost_Publisher();
@@ -2200,6 +2224,39 @@ function dtpost_ajax_seo_check(): void
 	// refilling from zero on every keystroke would be noise.
 	DTPost_SEO_Check::render($result, false, dtpost_pro_url('seo-check-preview'));
 	wp_send_json_success(array('html' => ob_get_clean(), 'score' => $result['score']));
+}
+
+/**
+ * AJAX: the content as the blocks it would be saved as, for the Block preview
+ * tab. Saves nothing.
+ */
+function dtpost_ajax_block_preview(): void
+{
+	try {
+		check_ajax_referer('dtpost_nonce', 'nonce');
+
+		$permissions = new DTPost_Permissions();
+		if (!$permissions->current_user_can_use()) {
+			wp_send_json_error(array('message' => __('Permission denied.', 'docxtowp')));
+		}
+
+		$post_type = sanitize_key($_POST['post_type'] ?? 'post'); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$public_types = array_keys(get_post_types(array('public' => true)));
+		if (!in_array($post_type, DTPost_Block_Preview::types($public_types), true)) {
+			wp_send_json_error(array('message' => __('This post type is saved as classic HTML, so there is no block preview.', 'docxtowp')));
+		}
+
+		wp_send_json_success(
+			DTPost_Block_Preview::response(
+				wp_kses_post(wp_unslash((string) ($_POST['content'] ?? ''))), // phpcs:ignore WordPress.Security.NonceVerification.Missing
+				$post_type,
+				!empty($_POST['editor']) // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			)
+		);
+	} catch (\Throwable $e) {
+		dtpost_log_exception($e);
+		wp_send_json_error();
+	}
 }
 
 /**

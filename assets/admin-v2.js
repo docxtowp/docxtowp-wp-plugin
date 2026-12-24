@@ -606,6 +606,11 @@
 			           '<p><strong>Type:</strong> '    + esc(postType)    + '</p>' +
 			           '<p><strong>Status:</strong> '  + esc(statusLabel) + '</p>';
 
+			var templateSel = qs('#dtpost-post-template');
+			if (templateSel && templateSel.value) {
+				html += '<p><strong>Template:</strong> ' + esc(templateSel.options[templateSel.selectedIndex].text) + '</p>';
+			}
+
 			var cats = qsa('input[name="dtpost_category[]"]:checked, input[name="dtpost_new_category[]"]:checked').map(function(c) {
 				var lbl = c.closest('label');
 				return lbl ? (lbl.querySelector('.dtpost-cat-name') ? lbl.querySelector('.dtpost-cat-name').textContent.trim() : lbl.textContent.trim()) : '';
@@ -631,10 +636,14 @@
 			if (saveDraftBtn) { saveDraftBtn.disabled = true; }
 			if (pubLabel)     pubLabel.textContent = DTPOST.strings.publishing || 'Publishing…';
 
-			/* Get TinyMCE content */
+			/* The content from whichever editor tab is showing. While the Text
+			   tab is open the visual editor still holds the older content. */
 			var content = '';
-			if (typeof tinyMCE !== 'undefined' && tinyMCE.get('dtpost_content_editor')) {
-				content = tinyMCE.get('dtpost_content_editor').getContent();
+			var visual  = typeof tinyMCE !== 'undefined' ? tinyMCE.get('dtpost_content_editor') : null;
+			if (visual && !visual.isHidden()) {
+				content = visual.getContent();
+			} else if (visual && window.switchEditors) {
+				content = window.switchEditors.wpautop(qs('#dtpost_content_editor').value);
 			} else {
 				var ta = qs('#dtpost_content_editor');
 				content = ta ? ta.value : '';
@@ -650,6 +659,9 @@
 			fd.append('post_slug',    slugInput  ? slugInput.value.trim()  : '');
 			fd.append('post_author',  authorSel  ? authorSel.value         : '');
 			fd.append('post_type',    postTypeSel ? postTypeSel.value : 'post');
+
+			var templateSel = qs('#dtpost-post-template');
+			if (templateSel && templateSel.value) fd.append('post_template', templateSel.value);
 
 			qsa('input[name="dtpost_category[]"]:checked').forEach(function(c) { fd.append('post_category[]', c.value); });
 			qsa('input[name="dtpost_new_category[]"]:checked').forEach(function(c) { fd.append('post_new_categories[]', c.value); });
@@ -1019,3 +1031,31 @@
 			});
 	});
 })();
+
+/* ── Post template picker ─────────────────────────────────────────────────────
+   Lists the theme's templates for the chosen post type, and hides itself for a
+   type that has none. The preview screen uses it. */
+(function () {
+	var select = document.querySelector('[data-dtpost-templates]');
+	if (!select) return;
+
+	var types = document.querySelector(select.getAttribute('data-type-field'));
+	var row   = select.closest('[data-dtpost-template-row]');
+	var map   = {};
+	try { map = JSON.parse(select.getAttribute('data-dtpost-templates')) || {}; } catch (e) { map = {}; }
+
+	function sync() {
+		var list   = map[types ? types.value : 'post'] || [];
+		var chosen = select.value;
+
+		while (select.options.length > 1) select.remove(1);
+		list.forEach(function (pair) { select.add(new Option(pair[1], pair[0])); });
+
+		// A template two post types share stays chosen; any other goes back to Default.
+		select.value = list.some(function (pair) { return pair[0] === chosen; }) ? chosen : '';
+		if (row) row.style.display = list.length ? '' : 'none';
+	}
+
+	if (types) types.addEventListener('change', sync);
+	sync();
+}());

@@ -454,7 +454,7 @@ $status_options = array(
 			</div>
 
 			<!-- TinyMCE content editor -->
-			<div class="dtpost-panel dtpost-panel-editor" style="overflow: hidden;">
+			<div class="dtpost-panel dtpost-panel-editor" style="overflow: hidden;" data-docxtowp-preview>
 				<div class="dtpost-panel-header">
 					<span class="dtpost-panel-title-text">
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
@@ -462,6 +462,11 @@ $status_options = array(
 					</span>
 					<span class="dtpost-panel-hint"><?php esc_html_e( 'Edit or refine the parsed text here', 'docxtowp' ); ?></span>
 				</div>
+				<div class="dtpost-preview-tabs" role="tablist" data-preview-tabs hidden>
+					<button type="button" class="dtpost-preview-tab is-active" role="tab" id="dtpost-tab-edit" aria-controls="dtpost-pane-edit" aria-selected="true" data-preview-tab="edit"><?php esc_html_e( 'Edit', 'docxtowp' ); ?></button>
+					<button type="button" class="dtpost-preview-tab" role="tab" id="dtpost-tab-blocks" aria-controls="dtpost-pane-blocks" aria-selected="false" tabindex="-1" data-preview-tab="blocks"><?php esc_html_e( 'Block preview', 'docxtowp' ); ?></button>
+				</div>
+				<div id="dtpost-pane-edit" role="tabpanel" aria-labelledby="dtpost-tab-edit" data-preview-pane="edit">
 				<?php
 				wp_editor( $content, 'dtpost_content_editor', array(
 					'textarea_name' => 'dtpost_content_editor',
@@ -475,6 +480,12 @@ $status_options = array(
 					),
 				) );
 				?>
+				</div>
+				<div id="dtpost-pane-blocks" class="dtpost-block-preview" role="tabpanel" aria-labelledby="dtpost-tab-blocks" data-preview-pane="blocks" hidden>
+					<p class="dtpost-block-preview__note"><?php esc_html_e( 'The blocks this post will be saved as, with your theme’s editor styles. To change anything, go back to Edit.', 'docxtowp' ); ?></p>
+					<p class="dtpost-block-preview__message" role="status" data-preview-message hidden></p>
+					<div class="dtpost-block-preview__canvas" data-preview-canvas hidden></div>
+				</div>
 			</div>
 
 			<!-- Excerpt -->
@@ -514,6 +525,21 @@ $status_options = array(
 							<?php endforeach; ?>
 						</select>
 					</div>
+
+					<!-- Post template, the theme's own for the chosen post type -->
+					<?php $dtpost_templates = DTPost_Templates::map( array_keys( $public_post_types ) ); ?>
+					<?php if ( $dtpost_templates ) : ?>
+					<div class="dtpost-meta-row" data-dtpost-template-row<?php echo isset( $dtpost_templates[ $default_post_type ] ) ? '' : ' style="display:none"'; ?>>
+						<div class="dtpost-meta-icon">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+						</div>
+						<label class="dtpost-meta-label" for="dtpost-post-template"><?php esc_html_e( 'Template', 'docxtowp' ); ?></label>
+						<select id="dtpost-post-template" class="dtpost-meta-select" data-type-field="#dtpost-post-type"
+							data-dtpost-templates="<?php echo esc_attr( (string) wp_json_encode( $dtpost_templates ) ); ?>">
+							<option value=""><?php esc_html_e( 'Default', 'docxtowp' ); ?></option>
+						</select>
+					</div>
+					<?php endif; ?>
 
 					<!-- Status, all standard statuses -->
 					<div class="dtpost-meta-row">

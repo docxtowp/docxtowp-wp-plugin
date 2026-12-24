@@ -64,6 +64,7 @@ require $inc . 'class-dtpost-parser.php';
 require $inc . 'class-dtpost-blocks.php';
 require $inc . 'class-dtpost-sections.php';
 require $inc . 'class-dtpost-faq-schema.php';
+require $inc . 'class-dtpost-templates.php';
 require $inc . 'class-dtpost-publisher.php';
 
 // ── Harness ─────────────────────────────────────────────────────────────────

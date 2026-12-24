@@ -4102,3 +4102,76 @@ a.dtpost-pro-pill:focus {
 	border-radius: 0;
 	padding: 14px 16px;
 }
+
+/* ── Edit / Block preview tabs ───────────────────────────────────────────── */
+.dtpost-preview-tabs {
+	display: flex;
+	gap: 4px;
+	padding: 0 14px;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.dtpost-preview-tabs[hidden],
+.dtpost-block-preview[hidden],
+.dtpost-block-preview__canvas[hidden],
+.dtpost-block-preview__message[hidden] {
+	display: none;
+}
+
+.dtpost-preview-tab {
+	margin: 0 0 -1px;
+	padding: 10px 12px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: none;
+	color: #50575e;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.dtpost-preview-tab:hover {
+	color: #2271b1;
+}
+
+.dtpost-preview-tab.is-active {
+	border-bottom-color: #2271b1;
+	color: #1d2327;
+	font-weight: 600;
+}
+
+.dtpost-preview-tab:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: -2px;
+}
+
+.dtpost-block-preview__note,
+.dtpost-block-preview__message {
+	margin: 0;
+	padding: 10px 16px;
+	border-bottom: 1px solid #f0f0f1;
+	background: #f6f7f7;
+	color: #50575e;
+	font-size: 12px;
+}
+
+.dtpost-block-preview__message {
+	background: #fff;
+	color: #1d2327;
+	font-size: 13px;
+}
+
+.dtpost-block-preview__message.is-error {
+	color: #b32d2e;
+}
+
+.dtpost-block-preview__canvas {
+	height: 75vh;
+	min-height: 420px;
+	overflow: auto;
+	background: #fff;
+}
+
+.dtpost-block-preview__canvas > * {
+	height: 100%;
+}

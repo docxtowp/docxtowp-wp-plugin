@@ -81,6 +81,7 @@ require $inc . 'lib/Parsedown.php';
 require $inc . 'class-dtpost-markdown.php';
 require $inc . 'class-dtpost-sections.php';
 require $inc . 'class-dtpost-faq-schema.php';
+require $inc . 'class-dtpost-templates.php';
 require $inc . 'class-dtpost-publisher.php';
 
 // ── Harness ─────────────────────────────────────────────────────────────────

@@ -1,10 +1,10 @@
 # Releasing to WordPress.org
 
-Current release: **1.5.10** "FAQ Schema", built on 22 December 2026 for
-release on 24 December, tested on a local WordPress 6.9.1 site on 22 December.
+Current release: **1.5.11** "Post Templates and Block Preview", built on
+24 December 2026 for release on 26 December.
 The owner commits it to SVN on release day.
-**1.5.9 is the last version known to be live** on WordPress.org (checked
-with the API on 22 December 2026), so everything older in this file is
+**1.5.10 is the last version known to be live** on WordPress.org (checked
+with the API on 24 December 2026), so everything older in this file is
 history, do not re-tag it.
 
 Update the version references below when cutting a new one, or run

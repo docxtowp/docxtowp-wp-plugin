@@ -4,7 +4,7 @@ Tags:              docx, word, google docs, markdown, importer
 Requires at least: 6.0
 Tested up to:      7.2
 Requires PHP:      8.0
-Stable tag:        1.5.10
+Stable tag:        1.5.11
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Donate link:       https://docxtowp.com/sponsor
@@ -27,7 +27,8 @@ Markdown works the same way. Notes from Obsidian, Notion or Joplin, a README, or
 * Headings, lists, tables, links and footnotes become real block editor blocks
 * Images go into your Media Library, with their alt text
 * Picture and table captions are kept
-* Pick the post type, status, author, featured image, categories and tags before you publish
+* Pick the post type, template, status, author, featured image, categories and tags before you publish
+* A Block preview shows the post as blocks before anything is saved
 * Works on Elementor sites: the post opens as one Text Editor widget (Pro imports straight into an Elementor layout)
 * Free, with no account and no monthly limit
 
@@ -60,7 +61,8 @@ Paste the link to a Google Doc shared as "Anyone with the link" and DocxToWP bri
 * **Embedded image extraction:** Images inside your Word document are pulled out and added to the Media Library, with the alt text you set in Word.
 * **All public post types:** Publish to Posts, Pages, or any Custom Post Type registered on your site.
 * **Full status options:** Publish immediately, save as Draft, submit for Pending Review, or mark Private.
-* **Live preview:** See exactly how the post will look before you publish.
+* **Preview before you publish:** Read and edit the converted document first. A Block preview tab shows the post as blocks, with your theme's editor styles and your latest edits, before anything is saved.
+* **Post templates:** Pick one of your theme's templates for the post, such as a full-width layout, from the same list the WordPress editor offers for that post type.
 * **Featured images:** Upload a featured image alongside your document, or choose one already in your Media Library.
 * **Categories and tags:** Assign both while you import.
 * **Post meta:** Edit the slug, excerpt and author.
@@ -210,6 +212,12 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 9. DocxToWP Pro import history: every past bulk import with its result, and Undo for any of them
 
 == Changelog ==
+
+= 1.5.11 =
+* Added: **post templates.** A Template menu on the preview screen lists the templates your theme offers for the chosen post type, such as a full-width layout. It works with classic themes, block themes and templates added by plugins. Leave it on Default and nothing changes. The menu is hidden when your theme has no templates for that post type.
+* Added: **Block preview.** A new tab next to the editor shows the post as the blocks it will be saved as, with your theme's editor styles and the edits you have just made. Nothing is saved, and nothing in the preview can be changed. It is not shown for post types saved as classic HTML.
+* Fixed: edits made in the editor's Text tab could be lost if you published without going back to the Visual tab first.
+* What's New: DocxToWP Pro 1.6.11 is out, with one template for a whole bulk import.
 
 = 1.5.10 =
 * Added: **FAQ schema.** When a document has a heading such as FAQ, FAQs, Frequently asked questions, Questions and answers or Q&A, the imported post gets FAQPage structured data in its page head. The questions stay on the page as you wrote them.
@@ -433,6 +441,9 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 * Role-based access control
 
 == Upgrade Notice ==
+
+= 1.5.11 =
+Pick a theme template for the post, and see it as blocks before you save. Also fixes edits lost from the Text tab.
 
 = 1.5.10 =
 An FAQs section in your document now becomes FAQ schema that search engines and AI assistants can read.
