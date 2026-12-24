@@ -20,6 +20,7 @@ $options = array(
 	'dtpost_convert_embeds',
 	'dtpost_section_groups',
 	'dtpost_footnote_popups',
+	'dtpost_faq_schema',
 );
 
 foreach ( $options as $option ) {
@@ -33,6 +34,11 @@ if ( function_exists( 'delete_metadata' ) ) {
 	delete_metadata( 'user', 0, 'dtpost_dismissed_notices', '', true );
 	delete_metadata( 'user', 0, 'dtpost_seen_release', '', true );
 	delete_metadata( 'user', 0, 'dtpost_notify_signups', '', true );
+}
+
+// The FAQ schema mark on imported posts (1.5.10). The posts keep their FAQ sections.
+if ( function_exists( 'delete_metadata' ) ) {
+	delete_metadata( 'post', 0, '_dtpost_faq', '', true );
 }
 
 // Remove temp directory, use wp_upload_dir() for dynamic path.

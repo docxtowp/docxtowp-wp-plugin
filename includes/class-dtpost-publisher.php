@@ -71,6 +71,14 @@ class DTPost_Publisher {
 			$content = DTPost_Sections::wrap_html( $content );
 		}
 
+		// 1.5.10: mark a post whose document has an FAQ section, so its page
+		// prints FAQ schema. The schema itself is read from the post as it is
+		// when shown, so it follows later edits.
+		$faq = DTPost_Faq_Schema::count_for_import( $content );
+		if ( $faq > 0 ) {
+			$meta[ DTPost_Faq_Schema::META ] = $faq;
+		}
+
 		// comment_status is deliberately absent: WordPress fills it from the
 		// site's default_comment_status option. Forcing 'open' turned comments
 		// back on for sites that had switched them off.

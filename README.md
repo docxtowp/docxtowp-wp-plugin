@@ -4,7 +4,7 @@ Tags:              docx, word, google docs, markdown, importer
 Requires at least: 6.0
 Tested up to:      7.2
 Requires PHP:      8.0
-Stable tag:        1.5.9
+Stable tag:        1.5.10
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Donate link:       https://docxtowp.com/sponsor
@@ -56,6 +56,7 @@ Paste the link to a Google Doc shared as "Anyone with the link" and DocxToWP bri
 * **Picture and table captions:** A caption added with Word's Insert Caption becomes the Image or Table block's own caption, not a loose paragraph under the picture.
 * **Section groups (optional):** Each heading and everything under it can go into its own section, nested by heading level, in the block editor and the classic editor, for a proper page outline you can move or style a section at a time.
 * **Embeds from 17 sites, 9 of them social networks:** A link on a line of its own becomes the video, track, design or post itself. Video: YouTube, Vimeo, Dailymotion, TED. Audio: Spotify, SoundCloud, Mixcloud. Design: Canva. Social posts: X, Instagram, Facebook, LinkedIn, Threads, TikTok, Bluesky, Reddit, Pinterest. A link inside a sentence stays a link.
+* **FAQ schema:** A heading such as FAQs or Frequently asked questions, with questions and answers under it, becomes FAQPage structured data that search engines and AI assistants can read. The questions stay on the page as you wrote them.
 * **Embedded image extraction:** Images inside your Word document are pulled out and added to the Media Library, with the alt text you set in Word.
 * **All public post types:** Publish to Posts, Pages, or any Custom Post Type registered on your site.
 * **Full status options:** Publish immediately, save as Draft, submit for Pending Review, or mark Private.
@@ -209,6 +210,15 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 9. DocxToWP Pro import history: every past bulk import with its result, and Undo for any of them
 
 == Changelog ==
+
+= 1.5.10 =
+* Added: **FAQ schema.** When a document has a heading such as FAQ, FAQs, Frequently asked questions, Questions and answers or Q&A, the imported post gets FAQPage structured data in its page head. The questions stay on the page as you wrote them.
+* Added: a question can be a smaller heading under the FAQ heading, a paragraph that is all bold and ends with a question mark, a line starting "Q:", or a Details block. Everything after it, up to the next question, is the answer, and a leading "A:" is dropped.
+* Added: the data is read from the post as it is when the page loads, so it follows your later edits. Only imported posts with an FAQ section get it; posts written by hand are left alone.
+* Added: nothing is added to a post that already has a Yoast SEO, Rank Math or AIOSEO FAQ block, or to a password-protected post. A site running the free plugin and DocxToWP Pro prints it once.
+* Added: a FAQ schema switch in Settings, on by default, and the `dtpost_faq_schema` filter.
+* Note: Google stopped showing FAQ rich results for every site in May 2026, so this does not add question drop-downs to your Google results. Other search engines and AI assistants can still read the data.
+* What's New: DocxToWP Pro 1.6.10 is out, with the same FAQ schema for bulk imports, Elementor layouts and AI agent drafts.
 
 = 1.5.9 =
 * Added: **more embeds.** A link on a line of its own now becomes the real thing for Dailymotion, TED, TikTok, Spotify (tracks, albums, playlists, podcasts), SoundCloud, Mixcloud, X/Twitter, Bluesky, Reddit, Pinterest and Canva, as well as YouTube and Vimeo. YouTube live streams and playlists are new too.
@@ -423,6 +433,9 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 * Role-based access control
 
 == Upgrade Notice ==
+
+= 1.5.10 =
+An FAQs section in your document now becomes FAQ schema that search engines and AI assistants can read.
 
 = 1.5.9 =
 Spotify, TikTok, X, Instagram, LinkedIn, Facebook and more: a link on its own line becomes an embed.

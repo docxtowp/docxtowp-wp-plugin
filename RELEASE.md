@@ -1,10 +1,11 @@
 # Releasing to WordPress.org
 
-Current release: **1.5.9** "More Embeds", built and tested on
-22 December 2026, to be committed to SVN by the owner. **1.5.8 is the last
-version known to be live** on WordPress.org (checked with the API on
-22 December 2026), so everything older in this file is history, do not
-re-tag it.
+Current release: **1.5.10** "FAQ Schema", built on 22 December 2026 for
+release on 24 December, tested on a local WordPress 6.9.1 site on 22 December.
+The owner commits it to SVN on release day.
+**1.5.9 is the last version known to be live** on WordPress.org (checked
+with the API on 22 December 2026), so everything older in this file is
+history, do not re-tag it.
 
 Update the version references below when cutting a new one, or run
 `../build-svn-release.ps1`, which reads the version out of the plugin header

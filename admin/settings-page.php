@@ -32,6 +32,7 @@ if ( isset( $_POST['dtpost_settings_nonce'] ) && wp_verify_nonce( sanitize_key( 
 	update_option( 'dtpost_convert_embeds', isset( $_POST['dtpost_convert_embeds'] ) ? 1 : 0 );
 	update_option( DTPost_Sections::OPT, isset( $_POST[ DTPost_Sections::OPT ] ) ? 1 : 0 );
 	update_option( DTPost_Footnote_Popups::OPT, isset( $_POST[ DTPost_Footnote_Popups::OPT ] ) ? 1 : 0 );
+	update_option( DTPost_Faq_Schema::OPT, isset( $_POST[ DTPost_Faq_Schema::OPT ] ) ? 1 : 0 );
 
 	// Save default category.
 	update_option( 'dtpost_default_category', absint( $_POST['dtpost_default_category'] ?? 1 ) );
@@ -217,6 +218,20 @@ $status_options = array(
 			<label class="dtpost-switch">
 				<input type="checkbox" id="<?php echo esc_attr( DTPost_Footnote_Popups::OPT ); ?>" name="<?php echo esc_attr( DTPost_Footnote_Popups::OPT ); ?>" value="1"
 					<?php checked( DTPost_Footnote_Popups::enabled() ); ?>>
+				<span class="dtpost-switch__track" aria-hidden="true"></span>
+			</label>
+		</div>
+	</div>
+
+	<div class="dtpost-setting">
+		<div class="dtpost-setting__text">
+			<label for="<?php echo esc_attr( DTPost_Faq_Schema::OPT ); ?>"><?php esc_html_e( 'FAQ schema', 'docxtowp' ); ?></label>
+			<p><?php esc_html_e( 'When a document has a heading such as FAQs or Frequently asked questions, the imported post tells search engines and AI assistants about its questions and answers, with FAQPage structured data. The questions stay on the page as you wrote them. A post that already has a Yoast SEO, Rank Math or AIOSEO FAQ block is left alone.', 'docxtowp' ); ?></p>
+		</div>
+		<div class="dtpost-setting__control">
+			<label class="dtpost-switch">
+				<input type="checkbox" id="<?php echo esc_attr( DTPost_Faq_Schema::OPT ); ?>" name="<?php echo esc_attr( DTPost_Faq_Schema::OPT ); ?>" value="1"
+					<?php checked( DTPost_Faq_Schema::enabled() ); ?>>
 				<span class="dtpost-switch__track" aria-hidden="true"></span>
 			</label>
 		</div>

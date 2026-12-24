@@ -31,6 +31,16 @@ final class DTPost_Releases {
 	public static function free(): array {
 		return array(
 			array(
+				'version' => '1.5.10',
+				'date'    => __( 'December 24, 2026', 'docxtowp' ),
+				'title'   => __( 'FAQ Schema', 'docxtowp' ),
+				'summary' => '',
+				'items'   => array(
+					__( 'A heading such as FAQs or Frequently asked questions, with questions and answers under it, becomes FAQPage structured data that search engines and AI assistants can read.', 'docxtowp' ),
+					__( 'The questions stay on the page as you wrote them, and a post that already has a Yoast SEO, Rank Math or AIOSEO FAQ block is left alone.', 'docxtowp' ),
+				),
+			),
+			array(
 				'version' => '1.5.9',
 				'date'    => __( 'December 22, 2026', 'docxtowp' ),
 				'title'   => __( 'More Embeds', 'docxtowp' ),
@@ -143,6 +153,14 @@ final class DTPost_Releases {
 	 */
 	public static function pro(): array {
 		return array(
+			array(
+				'version' => '1.6.10',
+				'date'    => __( 'December 24, 2026', 'docxtowp' ),
+				'title'   => __( 'FAQ Schema', 'docxtowp' ),
+				'items'   => array(
+					__( 'The same FAQ schema as the free plugin, for bulk imports, Elementor layouts and AI agent drafts too.', 'docxtowp' ),
+				),
+			),
 			array(
 				'version' => '1.6.9',
 				'date'    => __( 'December 22, 2026', 'docxtowp' ),
@@ -286,13 +304,6 @@ final class DTPost_Releases {
 	 */
 	public static function upcoming(): array {
 		return array(
-			array(
-				'version' => '1.5.10',
-				'product' => 'free',
-				'month'   => __( 'December 2026', 'docxtowp' ),
-				'title'   => __( 'FAQ schema', 'docxtowp' ),
-				'summary' => __( 'A Frequently Asked Questions section in your document becomes FAQPage structured data, with the questions left on the page as you wrote them.', 'docxtowp' ),
-			),
 			array(
 				'version' => '1.5.11',
 				'product' => 'free',
