@@ -1,8 +1,8 @@
 # Releasing to WordPress.org
 
-Current release: **1.5.12** "Image Links", built on 24 December 2026 for
-release on 1 January 2027, after 1.5.11 on 26 December.
-The owner commits it to SVN on release day.
+Current release: **1.5.13** "SEO Check for More Plugins", built on 24 December
+2026 for release on 5 January 2027, after 1.5.11 on 26 December and 1.5.12 on
+1 January. The owner commits each to SVN on its release day.
 **1.5.10 is the last version known to be live** on WordPress.org (checked
 with the API on 24 December 2026), so everything older in this file is
 history, do not re-tag it.

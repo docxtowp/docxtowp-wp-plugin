@@ -52,7 +52,7 @@ $capabilities = array(
 	),
 	array(
 		'title' => __( 'SEO for every document at once', 'docxtowp' ),
-		'body'  => __( 'Templates using {title}, {sitename}, {excerpt}, {filename}, {category} and {date} resolve per document into Yoast or Rank Math, with per-row overrides where the template does not fit.', 'docxtowp' ),
+		'body'  => __( 'Templates using {title}, {sitename}, {excerpt}, {filename}, {category} and {date} resolve per document into Yoast, Rank Math, AIOSEO, SEOPress, SiteSEO or SureRank, with per-row overrides where the template does not fit.', 'docxtowp' ),
 	),
 );
 ?>

@@ -320,9 +320,9 @@ $status_options = array(
 
 <?php
 /*
- * Shown only when Yoast SEO or Rank Math is active: those are the two plugins
- * Pro's SEO templates write to, so on any other site the feature would do
- * nothing and is not mentioned. Informational, no disabled fields.
+ * Shown only when an SEO plugin that Pro's templates write to is active (see
+ * DTPost_SEO_Plugins): on any other site the feature would do nothing and is
+ * not mentioned. Informational, no disabled fields.
  */
 $dtpost_seo = dtpost_active_seo_plugin();
 if ( '' !== $dtpost_seo ) :
@@ -331,7 +331,7 @@ if ( '' !== $dtpost_seo ) :
 	<h2 class="dtpost-card__title">
 		<?php
 		printf(
-			/* translators: %s: SEO plugin name, Yoast SEO or Rank Math */
+			/* translators: %s: SEO plugin name, such as Yoast SEO */
 			esc_html__( 'Fill %s fields while you import', 'docxtowp' ),
 			esc_html( $dtpost_seo )
 		);
@@ -341,7 +341,7 @@ if ( '' !== $dtpost_seo ) :
 	<p>
 		<?php
 		printf(
-			/* translators: %s: SEO plugin name, Yoast SEO or Rank Math */
+			/* translators: %s: SEO plugin name, such as Yoast SEO */
 			esc_html__( 'This site runs %s. DocxToWP Pro fills the SEO title, meta description and focus keyphrase for every imported document from templates such as {title} | {sitename}, with a per-document override where the template does not fit.', 'docxtowp' ),
 			esc_html( $dtpost_seo )
 		);

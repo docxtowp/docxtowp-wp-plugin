@@ -31,6 +31,16 @@ final class DTPost_Releases {
 	public static function free(): array {
 		return array(
 			array(
+				'version' => '1.5.13',
+				'date'    => __( 'January 5, 2027', 'docxtowp' ),
+				'title'   => __( 'SEO Check for More Plugins', 'docxtowp' ),
+				'summary' => '',
+				'items'   => array(
+					__( 'The Import SEO check now reads the SEO title, meta description, focus keyphrase and noindex setting from AIOSEO, SEOPress, SiteSEO and SureRank too, as well as Yoast SEO and Rank Math.', 'docxtowp' ),
+					__( 'Its hints name the SEO plugin your site uses, so you know where to set what is missing.', 'docxtowp' ),
+				),
+			),
+			array(
 				'version' => '1.5.12',
 				'date'    => __( 'January 1, 2027', 'docxtowp' ),
 				'title'   => __( 'Image Links', 'docxtowp' ),
@@ -173,6 +183,14 @@ final class DTPost_Releases {
 	 */
 	public static function pro(): array {
 		return array(
+			array(
+				'version' => '1.6.14',
+				'date'    => __( 'January 5, 2027', 'docxtowp' ),
+				'title'   => __( 'More SEO Plugins', 'docxtowp' ),
+				'items'   => array(
+					__( 'The SEO title, meta description and focus keyphrase in the document fill in AIOSEO, SEOPress, SiteSEO and SureRank too, as they do Yoast SEO and Rank Math.', 'docxtowp' ),
+				),
+			),
 			array(
 				'version' => '1.6.13',
 				'date'    => __( 'January 1, 2027', 'docxtowp' ),
@@ -348,13 +366,6 @@ final class DTPost_Releases {
 	 */
 	public static function upcoming(): array {
 		return array(
-			array(
-				'version' => '1.6.14',
-				'product' => 'pro',
-				'month'   => __( 'January 2027', 'docxtowp' ),
-				'title'   => __( 'More SEO plugins', 'docxtowp' ),
-				'summary' => __( 'The SEO title, meta description and focus keyphrase in the document fill in AIOSEO, SEOPress, SiteSEO and SureRank too, as they do Yoast SEO and Rank Math.', 'docxtowp' ),
-			),
 			array(
 				'version' => '1.7.0',
 				'product' => 'pro',

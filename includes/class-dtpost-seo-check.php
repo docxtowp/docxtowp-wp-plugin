@@ -5,14 +5,14 @@
  * Shown on the preview screen (re-scored on the server as fields are edited,
  * see dtpost_ajax_seo_check() and assets/admin-v2.js) and on the success screen.
  *
- * It is not Yoast's or Rank Math's analysis and does not try to be: it checks
+ * It is not an SEO plugin's analysis and does not try to be: it checks
  * what an import controls, before the post is in the editor. The card says
  * so, so nobody sees 7/10 here and an orange light in Yoast and thinks one of
  * them is broken.
  *
  * Every check runs and every result is shown. Nothing is held back for Pro.
  * Free has no SEO title, meta description or keyphrase fields, so those come
- * from Yoast SEO or Rank Math once the post is saved, and the hints say where
+ * from the site's SEO plugin once the post is saved, and the hints say where
  * to set them.
  *
  * ── The rules ───────────────────────────────────────────────────────────────
@@ -47,9 +47,9 @@ class DTPost_SEO_Check {
 	public const SLUG_MAX   = 75;
 	public const WORDS_MIN  = 300;
 
-	/** Yoast SEO or Rank Math is active, so there is somewhere to set a meta description and keyphrase. */
+	/** A supported SEO plugin is active, so there is somewhere to set a meta description and keyphrase. */
 	public static function has_seo_plugin(): bool {
-		return defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || class_exists( 'RankMath' );
+		return array() !== DTPost_SEO_Plugins::active();
 	}
 
 	/**
@@ -72,8 +72,8 @@ class DTPost_SEO_Check {
 
 		// Where a meta description or keyphrase is set, for a hint that says so.
 		$where = self::has_seo_plugin()
-			? __( 'Set it in Yoast SEO or Rank Math in the editor.', 'docxtowp' )
-			: __( 'An SEO plugin such as Yoast SEO or Rank Math adds one.', 'docxtowp' );
+			? sprintf( /* translators: %s: SEO plugin name, such as Yoast SEO */ __( 'Set it in %s in the editor.', 'docxtowp' ), DTPost_SEO_Plugins::label() )
+			: __( 'An SEO plugin such as Yoast SEO, Rank Math or AIOSEO adds one.', 'docxtowp' );
 
 		$checks = array();
 
@@ -218,34 +218,30 @@ class DTPost_SEO_Check {
 	}
 
 	/**
-	 * The check for a saved post, reading its SEO fields from Yoast or Rank Math.
+	 * The check for a saved post, reading its SEO fields from the site's SEO plugin.
 	 *
 	 * @return array{score:int,total:int,checks:array<int, array{id:string,label:string,pass:bool,hint:string}>}
 	 */
 	public static function for_post( WP_Post $post ): array {
-		$id   = (int) $post->ID;
-		$meta = static fn( string $key ): string => (string) get_post_meta( $id, $key, true );
-
-		$seo_title = $meta( '_yoast_wpseo_title' ) ?: $meta( 'rank_math_title' );
-		// Yoast and Rank Math store variables such as %%sitename%%. The title as
-		// a reader sees it is not knowable here, so a templated title counts as
+		$id        = (int) $post->ID;
+		$seo       = DTPost_SEO_Plugins::values( $id );
+		$seo_title = $seo['seo_title'];
+		// SEO plugins store variables such as %%sitename%%. The title as a
+		// reader sees it is not knowable here, so a templated title counts as
 		// the post title.
-		if ( str_contains( $seo_title, '%' ) ) {
+		if ( DTPost_SEO_Plugins::is_template( $seo_title ) ) {
 			$seo_title = '';
 		}
-
-		$robots  = $meta( 'rank_math_robots' );
-		$noindex = '1' === $meta( '_yoast_wpseo_meta-robots-noindex' ) || str_contains( $robots, 'noindex' );
 
 		return self::run(
 			array(
 				'title'           => get_the_title( $post ),
 				'seo_title'       => $seo_title,
-				'seo_description' => $meta( '_yoast_wpseo_metadesc' ) ?: $meta( 'rank_math_description' ),
-				'keyphrase'       => $meta( '_yoast_wpseo_focuskw' ) ?: $meta( 'rank_math_focus_keyword' ),
+				'seo_description' => $seo['seo_description'],
+				'keyphrase'       => $seo['keyphrase'],
 				'slug'            => (string) $post->post_name,
 				'content'         => (string) $post->post_content,
-				'noindex'         => $noindex,
+				'noindex'         => DTPost_SEO_Plugins::is_noindex( $id ),
 			)
 		);
 	}
@@ -287,7 +283,7 @@ class DTPost_SEO_Check {
 					<span class="dtpost-check__num" data-count="<?php echo esc_attr( (string) $score ); ?>"><?php echo esc_html( (string) $score ); ?></span><span class="dtpost-check__of">/<?php echo esc_html( (string) $total ); ?></span>
 				</div>
 				<p class="dtpost-check__title"><?php esc_html_e( 'Import SEO check', 'docxtowp' ); ?></p>
-				<p class="dtpost-check__sub"><?php esc_html_e( 'SEO basics you can fix before publishing. Not a ranking: Yoast SEO or Rank Math has the full analysis in the editor.', 'docxtowp' ); ?></p>
+				<p class="dtpost-check__sub"><?php esc_html_e( 'SEO basics you can fix before publishing. Not a ranking: your SEO plugin has the full analysis in the editor.', 'docxtowp' ); ?></p>
 			</div>
 			<ul class="dtpost-check__list">
 				<?php foreach ( $result['checks'] as $i => $check ) : ?>
@@ -300,7 +296,7 @@ class DTPost_SEO_Check {
 			<?php if ( '' !== $pro_url && $seo_fields_failed ) : ?>
 			<p class="dtpost-check__note">
 				<span class="dtpost-pro-card__badge"><?php esc_html_e( 'Pro', 'docxtowp' ); ?></span>
-				<?php esc_html_e( 'DocxToWP Pro reads the SEO title, meta description and focus keyphrase from the document into Yoast SEO or Rank Math.', 'docxtowp' ); ?>
+				<?php esc_html_e( 'DocxToWP Pro reads the SEO title, meta description and focus keyphrase from the document into your SEO plugin: Yoast SEO, Rank Math, AIOSEO, SEOPress, SiteSEO or SureRank.', 'docxtowp' ); ?>
 				<a href="<?php echo esc_url( $pro_url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'See how', 'docxtowp' ); ?></a>
 			</p>
 			<?php endif; ?>

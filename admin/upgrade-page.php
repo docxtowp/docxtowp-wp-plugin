@@ -81,9 +81,9 @@ $pillars = array(
 	),
 	array(
 		'title' => __( 'SEO automation', 'docxtowp' ),
-		'lead'  => __( 'Fill Yoast and Rank Math from templates, per document.', 'docxtowp' ),
+		'lead'  => __( 'Fill your SEO plugin from templates, per document.', 'docxtowp' ),
 		'points' => array(
-			__( 'SEO title, meta description and focus keyphrase for both Yoast SEO and Rank Math.', 'docxtowp' ),
+			__( 'SEO title, meta description and focus keyphrase for Yoast SEO, Rank Math, AIOSEO, SEOPress, SiteSEO and SureRank.', 'docxtowp' ),
 			__( 'Templates resolve {title}, {sitename}, {excerpt}, {filename}, {category} and {date} for each document.', 'docxtowp' ),
 			__( 'Override any single row where the template does not fit.', 'docxtowp' ),
 		),
@@ -143,7 +143,7 @@ $compare = array(
 	array( __( 'Markdown notebooks with their image folder (Obsidian, Joplin, Notion)', 'docxtowp' ), false, true ),
 	array( __( 'Review table: edit every title, image and SEO field before import', 'docxtowp' ), false, true ),
 	array( __( 'Drip publishing on a schedule', 'docxtowp' ), false, true ),
-	array( __( 'Yoast SEO and Rank Math fields from templates', 'docxtowp' ), false, true ),
+	array( __( 'SEO plugin fields from templates (Yoast, Rank Math, AIOSEO, SEOPress, SiteSEO, SureRank)', 'docxtowp' ), false, true ),
 	array( __( 'Import SEO check: a score out of 10, with what to fix', 'docxtowp' ), true, true ),
 	array( __( 'SEO title, meta description and keyphrase read from the document', 'docxtowp' ), false, true ),
 	array( __( 'AI agents (Claude, Cursor) fix the failed checks in a draft', 'docxtowp' ), false, true ),

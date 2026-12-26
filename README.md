@@ -4,7 +4,7 @@ Tags:              docx, word, google docs, markdown, importer
 Requires at least: 6.0
 Tested up to:      7.2
 Requires PHP:      8.0
-Stable tag:        1.5.12
+Stable tag:        1.5.13
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Donate link:       https://docxtowp.com/sponsor
@@ -75,13 +75,13 @@ Paste the link to a Google Doc shared as "Anyone with the link" and DocxToWP bri
 
 The free plugin imports one document at a time, with no limit. Pro is for the day you have a folder of them, a site built with Elementor, or an AI assistant writing your drafts.
 
-* **Connect your AI assistant (MCP).** Ask Claude Code, Claude Desktop or Cursor to write a post, and it arrives on your site as a properly formatted draft: headings, tables, images, categories, tags, Yoast SEO or Rank Math fields and Elementor layouts, with an edit and a preview link. Drafts only: the AI cannot publish or delete anything, and you approve every post. Uses the AI subscription you already have, no credits to buy. [See how it works](https://docxtowp.com/wordpress-mcp?utm_source=wporg&utm_medium=readme&utm_campaign=pro-section)
+* **Connect your AI assistant (MCP).** Ask Claude Code, Claude Desktop or Cursor to write a post, and it arrives on your site as a properly formatted draft: headings, tables, images, categories, tags, SEO plugin fields and Elementor layouts, with an edit and a preview link. Drafts only: the AI cannot publish or delete anything, and you approve every post. Uses the AI subscription you already have, no credits to buy. [See how it works](https://docxtowp.com/wordpress-mcp?utm_source=wporg&utm_medium=readme&utm_campaign=pro-section)
 * **Import straight into Elementor.** Elementor opens an ordinary post as one Text Editor widget. Pro imports your Word document as a fully editable Elementor post instead: a new container at each Heading 2, with separate Heading, Text Editor, Image and Video widgets that follow your global fonts and colours. Each table is its own element, shaded paragraphs stay as boxes, and a line with [image] leaves space for a picture. Works with free Elementor. [See how it works](https://docxtowp.com/blog/how-to-import-word-document-into-elementor?utm_source=wporg&utm_medium=readme&utm_campaign=pro-section)
 * **Let AI improve your drafts.** Claude or Cursor fixes the failed Import SEO checks on a draft you imported: SEO title, meta description, headings, alt text and links to your own posts. Off until you turn it on, drafts only, and every change is saved as a revision you can undo.
 * **Bulk import, up to 100 files in one run.** Drop in .docx and .md files together. Review every title, featured image and SEO field before anything is created. A bad file fails on its own row and the rest keep going.
 * **Drip publishing.** Spread a batch across days or weeks instead of publishing it all at once.
 * **Keep each document's original date** when moving an archive, so old posts take their place by year instead of all landing on today.
-* **Yoast SEO and Rank Math fields** filled from templates, with per-document overrides.
+* **SEO plugin fields** for Yoast SEO, Rank Math, AIOSEO, SEOPress, SiteSEO and SureRank, filled from templates, with per-document overrides.
 * **One-click undo of a whole batch**, plus full import history.
 * **Add sections to existing posts** in bulk, by post type, category and status, with a revision saved first and an undo for the whole run.
 * **Choose from Google Drive.** Pick private Google Docs straight from your Drive, several at once, with no sharing needed. Importing one again updates the same post.
@@ -111,7 +111,7 @@ Documentation, screenshots and example workflows are also on GitHub: [github.com
 == Frequently Asked Questions ==
 
 = Is DocxToWP free? =
-Yes. The free plugin imports Word, Markdown and shared Google Docs one at a time, with no monthly limit and no account. Pro adds private Google Docs from your Drive, bulk import of up to 100 files, Yoast SEO and Rank Math fields, and one-click undo of a whole batch.
+Yes. The free plugin imports Word, Markdown and shared Google Docs one at a time, with no monthly limit and no account. Pro adds private Google Docs from your Drive, bulk import of up to 100 files, SEO plugin fields, and one-click undo of a whole batch.
 
 = How is DocxToWP different from Mammoth or Wordable? =
 DocxToWP works inside WordPress and takes Word, Google Docs and Markdown files. The Mammoth .docx converter plugin converts Word files only, one at a time inside the post editor. Wordable starts from Google Docs and cannot take Word files. See the full comparison at https://docxtowp.com/alternatives
@@ -215,6 +215,13 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 9. DocxToWP Pro import history: every past bulk import with its result, and Undo for any of them
 
 == Changelog ==
+
+= 1.5.13 =
+* Added: **the Import SEO check reads four more SEO plugins:** AIOSEO, SEOPress, SiteSEO and SureRank, as well as Yoast SEO and Rank Math. For a saved post it uses their SEO title, meta description, focus keyphrase and noindex setting.
+* Added: the check's hints name the SEO plugin your site uses, so you know where to set what is missing.
+* Fixed: a post set to noindex in Rank Math still passed "Search engines allowed".
+* Fixed: values left behind by an SEO plugin you have switched off are no longer counted when another one is active.
+* What's New: DocxToWP Pro 1.6.14 fills in the fields of all six plugins from the document.
 
 = 1.5.12 =
 * Added: **linked images are saved to your Media Library.** A picture that loads from another site by its web address, in Markdown or in Word, is downloaded once during the import and the post uses your own copy. JPEG, PNG, GIF and WebP.
@@ -452,6 +459,9 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 * Role-based access control
 
 == Upgrade Notice ==
+
+= 1.5.13 =
+The Import SEO check now works with AIOSEO, SEOPress, SiteSEO and SureRank, as well as Yoast SEO and Rank Math.
 
 = 1.5.12 =
 Images linked from other sites are now saved to your Media Library when you import a document. Turn this off under Settings if you do not want it.

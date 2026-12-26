@@ -3,7 +3,7 @@
  * Plugin Name:       DocxToWP – Import Word, Google Docs & Markdown to WordPress Posts & Pages
  * Plugin URI:        https://docxtowp.com
  * Description:       Import Word (.docx), Google Docs and Markdown files into WordPress posts, pages and custom post types with preserved formatting. Upload, preview, and publish, no copy-paste needed.
- * Version:           1.5.12
+ * Version:           1.5.13
  * Author:            Nagaraj
  * Author URI:        https://twitter.com/Nagaraj_Dev143
  * License:           GPL-2.0+
@@ -30,7 +30,7 @@ if (defined('DTPOST_VERSION')) {
 	return;
 }
 
-define('DTPOST_VERSION', '1.5.12');
+define('DTPOST_VERSION', '1.5.13');
 define('DTPOST_PLUGIN_FILE', __FILE__);
 define('DTPOST_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('DTPOST_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -81,6 +81,7 @@ require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-sections.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-templates.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-publisher.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-block-preview.php';
+require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-seo-plugins.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-seo-check.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-releases.php';
 require_once DTPOST_PLUGIN_DIR . 'includes/class-dtpost-footnote-popups.php';
@@ -524,7 +525,7 @@ function dtpost_render_footer(): void
 			<?php esc_html_e('Compare Free vs Pro', 'docxtowp'); ?>
 		</a>
 		<p class="dtpost-foot__note">
-			<?php esc_html_e('See what the free plugin does on its own, and when Pro adds bulk import, Yoast SEO and Rank Math fields, Elementor layouts and AI agents.', 'docxtowp'); ?>
+			<?php esc_html_e('See what the free plugin does on its own, and when Pro adds bulk import, SEO plugin fields, Elementor layouts and AI agents.', 'docxtowp'); ?>
 		</p>
 	</div>
 <?php
@@ -771,7 +772,7 @@ function dtpost_render_pro_card(string $placement = 'upload-sidebar'): void
 		),
 		array(
 			'title' => __('SEO automation', 'docxtowp'),
-			'desc' => __('Titles, descriptions and focus keyphrases for Yoast and Rank Math, from templates.', 'docxtowp'),
+			'desc' => __('Titles, descriptions and focus keyphrases for Yoast, Rank Math, AIOSEO and three more, from templates.', 'docxtowp'),
 		),
 	);
 
@@ -1756,18 +1757,12 @@ function dtpost_render_whats_new_page(): void
  * The SEO plugin active on this site that Pro can fill, or an empty string.
  *
  * Used only to decide whether the Settings screen mentions Pro's SEO templates:
- * on a site without Yoast or Rank Math that feature would do nothing, so it is
+ * on a site without a supported SEO plugin that feature would do nothing, so it is
  * not advertised there.
  */
 function dtpost_active_seo_plugin(): string
 {
-	if (defined('WPSEO_VERSION')) {
-		return 'Yoast SEO';
-	}
-	if (defined('RANK_MATH_VERSION') || class_exists('RankMath')) {
-		return 'Rank Math';
-	}
-	return '';
+	return DTPost_SEO_Plugins::label();
 }
 
 /**

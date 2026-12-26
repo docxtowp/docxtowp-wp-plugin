@@ -23,6 +23,7 @@ function wp_parse_url( string $u, int $c = -1 ) { return parse_url( $u, $c ); }
 function home_url( string $p = '' ): string { return 'https://www.example.com' . $p; }
 function get_option( string $k, $d = false ) { return $GLOBALS['opts'][ $k ] ?? $d; }
 
+require dirname( __DIR__ ) . '/includes/class-dtpost-seo-plugins.php';
 require dirname( __DIR__ ) . '/includes/class-dtpost-seo-check.php';
 
 $pass = 0;
@@ -94,7 +95,7 @@ function hints( array $in ): array {
 // Free has no SEO fields: a preview has the title, slug and content only.
 $free = array( 'title' => $good['title'], 'slug' => $good['slug'], 'content' => $good['content'] );
 $h    = hints( $free );
-check( 'no SEO plugin: the meta hint says one adds it', str_contains( $h['meta'], 'An SEO plugin such as Yoast SEO or Rank Math' ), $h['meta'] );
+check( 'no SEO plugin: the meta hint says one adds it', str_contains( $h['meta'], 'An SEO plugin such as Yoast SEO, Rank Math or AIOSEO' ), $h['meta'] );
 check( 'no SEO plugin: the keyphrase hint says the same', str_contains( $h['kw_title'], 'An SEO plugin' ) && $h['kw_title'] === $h['kw_intro'], $h['kw_title'] );
 check( 'every check still runs: 10 results', 10 === DTPost_SEO_Check::run( $free )['total'] );
 
@@ -119,7 +120,7 @@ check( 'success screen: no second Pro card beside it', str_contains( $preview_sr
 
 define( 'WPSEO_VERSION', '26.0' );
 $h = hints( $free );
-check( 'with Yoast: the hint says to set it in the editor', str_contains( $h['meta'], 'Set it in Yoast SEO or Rank Math in the editor.' ), $h['meta'] );
+check( 'with Yoast: the hint says to set it in the editor', str_contains( $h['meta'], 'Set it in Yoast SEO in the editor.' ), $h['meta'] );
 
 printf( "\n  %d passed, %d failed.\n", $pass, $fail );
 exit( 0 === $fail ? 0 : 1 );
