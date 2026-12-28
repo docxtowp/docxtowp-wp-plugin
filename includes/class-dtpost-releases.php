@@ -32,7 +32,7 @@ final class DTPost_Releases {
 		return array(
 			array(
 				'version' => '1.5.12',
-				'date'    => __( 'January 1, 2027', 'docxtowp' ),
+				'date'    => __( 'December 28, 2026', 'docxtowp' ),
 				'title'   => __( 'Ready for the Google Docs Add-on', 'docxtowp' ),
 				'summary' => '',
 				'items'   => array(
@@ -174,14 +174,6 @@ final class DTPost_Releases {
 	 */
 	public static function pro(): array {
 		return array(
-			array(
-				'version' => '1.6.13',
-				'date'    => __( 'January 1, 2027', 'docxtowp' ),
-				'title'   => __( 'Ready for the Google Docs Add-on', 'docxtowp' ),
-				'items'   => array(
-					__( 'The same as the free plugin.', 'docxtowp' ),
-				),
-			),
 			array(
 				'version' => '1.6.12',
 				'date'    => __( 'December 28, 2026', 'docxtowp' ),
@@ -349,6 +341,13 @@ final class DTPost_Releases {
 	 */
 	public static function upcoming(): array {
 		return array(
+			array(
+				'version' => '1.6.13',
+				'product' => 'pro',
+				'month'   => __( 'January 2027', 'docxtowp' ),
+				'title'   => __( 'Ready for the Google Docs add-on', 'docxtowp' ),
+				'summary' => __( 'The import screen can open with a Google Doc’s link already filled in, as in the free plugin.', 'docxtowp' ),
+			),
 			array(
 				'version' => '1.6.14',
 				'product' => 'pro',

@@ -1,10 +1,10 @@
 # Releasing to WordPress.org
 
 Current release: **1.5.12** "Ready for the Google Docs Add-on", built on
-27 December 2026 for release on 1 January 2027.
+27 December 2026 for release on 28 December.
 The owner commits it to SVN on release day.
 **1.5.11 is the last version known to be live** on WordPress.org (checked
-with the API on 27 December 2026), so everything older in this file is
+with the API on 28 December 2026), so everything older in this file is
 history, do not re-tag it.
 
 Update the version references below when cutting a new one, or run
