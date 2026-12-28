@@ -31,6 +31,17 @@ final class DTPost_Releases {
 	public static function free(): array {
 		return array(
 			array(
+				'version' => '1.5.12',
+				'date'    => __( 'January 1, 2027', 'docxtowp' ),
+				'title'   => __( 'Ready for the Google Docs Add-on', 'docxtowp' ),
+				'summary' => '',
+				'items'   => array(
+					__( 'The import screen can open with a Google Doc’s link already filled in, for the DocxToWP add-on for Google Docs that is on its way. You still check the preview before anything is published.', 'docxtowp' ),
+					__( 'A note under the Google Docs link field says that all tabs in a doc become one post.', 'docxtowp' ),
+					__( 'A picture set in a heading style now imports as a normal picture, not as a heading with no words.', 'docxtowp' ),
+				),
+			),
+			array(
 				'version' => '1.5.11',
 				'date'    => __( 'December 26, 2026', 'docxtowp' ),
 				'title'   => __( 'Post Templates and Block Preview', 'docxtowp' ),
@@ -163,6 +174,22 @@ final class DTPost_Releases {
 	 */
 	public static function pro(): array {
 		return array(
+			array(
+				'version' => '1.6.13',
+				'date'    => __( 'January 1, 2027', 'docxtowp' ),
+				'title'   => __( 'Ready for the Google Docs Add-on', 'docxtowp' ),
+				'items'   => array(
+					__( 'The same as the free plugin.', 'docxtowp' ),
+				),
+			),
+			array(
+				'version' => '1.6.12',
+				'date'    => __( 'December 28, 2026', 'docxtowp' ),
+				'title'   => __( 'Custom Fields and ACF', 'docxtowp' ),
+				'items'   => array(
+					__( 'A line such as Price: 49 in the document fills the custom field you matched it to, in WordPress or in Advanced Custom Fields.', 'docxtowp' ),
+				),
+			),
 			array(
 				'version' => '1.6.11',
 				'date'    => __( 'December 26, 2026', 'docxtowp' ),
@@ -323,14 +350,7 @@ final class DTPost_Releases {
 	public static function upcoming(): array {
 		return array(
 			array(
-				'version' => '1.6.12',
-				'product' => 'pro',
-				'month'   => __( 'December 2026', 'docxtowp' ),
-				'title'   => __( 'Custom fields and ACF', 'docxtowp' ),
-				'summary' => __( 'A line such as Price: 49 in the document fills the custom field you matched it to, in WordPress or in Advanced Custom Fields.', 'docxtowp' ),
-			),
-			array(
-				'version' => '1.6.13',
+				'version' => '1.6.14',
 				'product' => 'pro',
 				'month'   => __( 'January 2027', 'docxtowp' ),
 				'title'   => __( 'SEOPress, AIOSEO and image links', 'docxtowp' ),

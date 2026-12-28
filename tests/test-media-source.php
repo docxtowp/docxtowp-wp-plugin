@@ -193,7 +193,9 @@ $GLOBALS['dtpost_can'] = true;
 echo "\nWired into the free importer\n\n";
 
 $plugin = dirname( __DIR__ );
-$main   = (string) file_get_contents( $plugin . '/docxtopost.php' );
+// Line endings are normalised: Git on Windows can check this file out with CRLF,
+// and the multi-line checks below are written with LF.
+$main   = str_replace( "\r\n", "\n", (string) file_get_contents( $plugin . '/docxtopost.php' ) );
 $upload = (string) file_get_contents( $plugin . '/admin/upload-page.php' );
 $js     = (string) file_get_contents( $plugin . '/assets/admin-v2.js' );
 $css    = (string) file_get_contents( $plugin . '/assets/admin.css' );

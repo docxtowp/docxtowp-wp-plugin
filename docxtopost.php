@@ -3,7 +3,7 @@
  * Plugin Name:       DocxToWP – Import Word, Google Docs & Markdown to WordPress Posts & Pages
  * Plugin URI:        https://docxtowp.com
  * Description:       Import Word (.docx), Google Docs and Markdown files into WordPress posts, pages and custom post types with preserved formatting. Upload, preview, and publish, no copy-paste needed.
- * Version:           1.5.11
+ * Version:           1.5.12
  * Author:            Nagaraj
  * Author URI:        https://twitter.com/Nagaraj_Dev143
  * License:           GPL-2.0+
@@ -30,7 +30,7 @@ if (defined('DTPOST_VERSION')) {
 	return;
 }
 
-define('DTPOST_VERSION', '1.5.11');
+define('DTPOST_VERSION', '1.5.12');
 define('DTPOST_PLUGIN_FILE', __FILE__);
 define('DTPOST_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('DTPOST_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -1502,6 +1502,86 @@ function dtpost_ensure_cleanup_cron(): void
 	}
 }
 add_action('admin_init', 'dtpost_ensure_cleanup_cron');
+
+/**
+ * The id in ?docxtowp_gdoc=, or '' when it is missing or not a Google Docs id.
+ *
+ * Checked with the importer's own rule, so an id accepted here is one the
+ * import accepts too.
+ */
+function dtpost_google_doc_from_url(): string
+{
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only fills in a field. Importing keeps its own nonce check.
+	$id = isset($_GET['docxtowp_gdoc']) && is_string($_GET['docxtowp_gdoc'])
+		? sanitize_text_field(wp_unslash($_GET['docxtowp_gdoc']))
+		: '';
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+	return 1 === preg_match(DTPost_Google_Docs::ID_PATTERN, $id) ? $id : '';
+}
+
+/**
+ * Whether DocxToWP Pro takes the doc instead.
+ *
+ * Only when Pro can import it: a version that knows the add-on's address, with
+ * an active licence. Otherwise the free form takes it, so nobody is stopped at
+ * a licence screen with a working importer on the same page.
+ */
+function dtpost_pro_takes_google_doc(): bool
+{
+	return function_exists('dwp_receive_google_doc') && class_exists('DWP_License') && DWP_License::can_use_pro();
+}
+
+/**
+ * Receives a doc from the DocxToWP add-on for Google Docs (1.5.12).
+ *
+ * The add-on opens /wp-admin/?docxtowp_gdoc=ID. This opens the Upload Document
+ * screen with that doc's link filled in, and does nothing else: no download
+ * and no post until the user clicks Convert & Preview.
+ */
+function dtpost_receive_google_doc(): void
+{
+	global $pagenow;
+
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only a redirect to the import screen.
+	if (!isset($_GET['docxtowp_gdoc']) || isset($_GET['page'])) {
+		return;
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+	if ('index.php' !== $pagenow || wp_doing_ajax() || wp_doing_cron() || is_network_admin() || dtpost_pro_takes_google_doc()) {
+		return;
+	}
+
+	// Without permission there is no Upload Document screen to open, and
+	// WordPress would answer with an error page.
+	$permissions = new DTPost_Permissions();
+	if (!$permissions->current_user_can_use()) {
+		add_action('admin_notices', 'dtpost_google_doc_no_access_notice');
+		return;
+	}
+
+	$id = dtpost_google_doc_from_url();
+	wp_safe_redirect(
+		add_query_arg(
+			array(
+				'page'          => 'docxtowp',
+				'docxtowp_gdoc' => '' !== $id ? $id : 'invalid',
+			),
+			admin_url('admin.php')
+		)
+	);
+	exit;
+}
+add_action('admin_init', 'dtpost_receive_google_doc');
+
+/** Shown on the dashboard to a user who may not import documents. */
+function dtpost_google_doc_no_access_notice(): void
+{
+	echo '<div class="notice notice-warning"><p>'
+		. esc_html__('Your account on this site cannot import documents. Ask a site administrator to allow your role in the DocxToWP settings, then open the doc from Google Docs again.', 'docxtowp')
+		. '</p></div>';
+}
 
 /**
  * Register admin menu pages.

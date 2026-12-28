@@ -1179,6 +1179,7 @@
 }
 
 .dtpost-upload-error {
+	white-space: pre-line;
 	background: #fcf0f1;
 	border-left: 3px solid #d63638;
 	color: #d63638;

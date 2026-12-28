@@ -731,7 +731,7 @@ class DTPost_Parser {
 
 		$level = $this->heading_level( $p );
 		if ( $level > 0 ) {
-			return [ 'h' . $level, $inner, $attr ];
+			return [ $this->is_image_only( $inner ) ? 'p' : 'h' . $level, $inner, $attr ];
 		}
 
 		// Word's Quote and Intense Quote styles, plus the block-indent style
@@ -1229,6 +1229,22 @@ class DTPost_Parser {
 		}
 
 		return false;
+	}
+
+	/**
+	 * True when a paragraph's HTML is pictures and nothing else: no words, no
+	 * footnote and no link. Spaces and &nbsp; are not words.
+	 *
+	 * A heading like that is imported as an ordinary picture paragraph. As a
+	 * heading it would have no text, for a screen reader or in the outline. A
+	 * footnote or a link keeps it a heading, so neither can be lost.
+	 */
+	private function is_image_only( string $inner ): bool {
+		if ( ! str_contains( $inner, '<img' ) || str_contains( $inner, DTPost_Footnotes::ATTR ) || 1 === preg_match( '/<a\s/i', $inner ) ) {
+			return false;
+		}
+		$text = html_entity_decode( wp_strip_all_tags( $inner ), ENT_QUOTES, 'UTF-8' );
+		return 0 === preg_match( '/[^\s\p{Z}\x{200B}-\x{200D}\x{2060}\x{FEFF}]/u', $text );
 	}
 
 	/** True when a paragraph's HTML is one picture and nothing a reader would see besides. */

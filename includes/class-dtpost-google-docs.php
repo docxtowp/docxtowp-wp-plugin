@@ -195,6 +195,7 @@ class DTPost_Google_Docs {
 		return new WP_Error(
 			'dtpost_gdocs_notshared',
 			__( 'Google would not hand over that document. Either the link is wrong, or the document is not shared. In Google Docs click Share, then under General access choose "Anyone with the link", and try again. View access is all the plugin needs.', 'docxtowp' )
+			. "\n" . __( 'Private docs: DocxToWP Pro can pick them from Google Drive.', 'docxtowp' )
 		);
 	}
 

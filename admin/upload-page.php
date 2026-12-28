@@ -9,6 +9,11 @@ defined( 'ABSPATH' ) || exit;
 
 $max_mb      = (int) get_option( 'dtpost_max_upload_mb', 10 );
 $has_session = (bool) get_transient( 'dtpost_session_' . get_current_user_id() );
+
+// A doc sent from the Google Docs add-on (1.5.12): its link is filled in below.
+$gdoc_sent = isset( $_GET['docxtowp_gdoc'] ) && ! dtpost_pro_takes_google_doc(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only fills in a field.
+$gdoc_id   = $gdoc_sent ? dtpost_google_doc_from_url() : '';
+$gdoc_link = '' !== $gdoc_id ? 'https://docs.google.com/document/d/' . $gdoc_id . '/edit' : '';
 ?>
 <div class="wrap">
 <div class="dtpost-upload-wrap">
@@ -24,6 +29,12 @@ $has_session = (bool) get_transient( 'dtpost_session_' . get_current_user_id() )
 			<?php esc_html_e( 'You have a document in progress.', 'docxtowp' ); ?>
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=dtpost-preview' ) ); ?>"><strong><?php esc_html_e( 'Continue editing →', 'docxtowp' ); ?></strong></a>
 		</p>
+	</div>
+	<?php endif; ?>
+
+	<?php if ( $gdoc_sent && '' === $gdoc_link ) : ?>
+	<div class="notice notice-warning inline">
+		<p><?php esc_html_e( 'The link to your Google Doc did not arrive correctly. Open the Google Docs link tab and paste the link there.', 'docxtowp' ); ?></p>
 	</div>
 	<?php endif; ?>
 
@@ -117,7 +128,9 @@ $has_session = (bool) get_transient( 'dtpost_session_' . get_current_user_id() )
 							<div class="dtpost-source-box dtpost-media-panel dtpost-google-panel">
 								<label class="dtpost-media-panel__label" for="dtpost_google_link"><?php esc_html_e( 'Paste a Google Docs link', 'docxtowp' ); ?></label>
 								<input type="url" name="dtpost_google_link" id="dtpost_google_link" class="dtpost-google-input"
-									placeholder="https://docs.google.com/document/d/…" autocomplete="off" spellcheck="false">
+									placeholder="https://docs.google.com/document/d/…" autocomplete="off" spellcheck="false"<?php if ( '' !== $gdoc_link ) : ?>
+
+									value="<?php echo esc_url( $gdoc_link ); ?>" data-from-addon="1"<?php endif; ?>>
 								<p class="dtpost-media-panel__hint">
 									<?php
 									printf(
@@ -129,6 +142,7 @@ $has_session = (bool) get_transient( 'dtpost_session_' . get_current_user_id() )
 									);
 									?>
 								</p>
+								<p class="dtpost-media-panel__hint"><?php esc_html_e( 'All tabs in the doc are imported into one post. Check the preview before you publish.', 'docxtowp' ); ?></p>
 							</div>
 						</div>
 

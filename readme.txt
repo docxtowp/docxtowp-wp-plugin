@@ -4,7 +4,7 @@ Tags:              docx, word, google docs, markdown, importer
 Requires at least: 6.0
 Tested up to:      7.2
 Requires PHP:      8.0
-Stable tag:        1.5.11
+Stable tag:        1.5.12
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Donate link:       https://docxtowp.com/sponsor
@@ -212,6 +212,12 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 9. DocxToWP Pro import history: every past bulk import with its result, and Undo for any of them
 
 == Changelog ==
+
+= 1.5.12 =
+* Added: the import screen can open with a Google Doc's link already filled in. This is for the DocxToWP add-on for Google Docs, which is not out yet. Nothing is downloaded and no post is created until you click Convert & Preview.
+* Added: a note under the Google Docs link field that all tabs in a doc are imported into one post.
+* Changed: when a Google Doc is not shared, the message also says how private docs can be imported.
+* Fixed: a picture on its own in a heading style was imported inside the heading, which left a heading with no words. It is now a normal picture. A heading that also has words, a footnote or a link is unchanged.
 
 = 1.5.11 =
 * Added: **post templates.** A Template menu on the preview screen lists the templates your theme offers for the chosen post type, such as a full-width layout. It works with classic themes, block themes and templates added by plugins. Leave it on Default and nothing changes. The menu is hidden when your theme has no templates for that post type.
@@ -441,6 +447,9 @@ The service is provided by the developer of this plugin: [Terms](https://docxtow
 * Role-based access control
 
 == Upgrade Notice ==
+
+= 1.5.12 =
+Gets the import screen ready for the coming Google Docs add-on, and fixes pictures imported as empty headings.
 
 = 1.5.11 =
 Pick a theme template for the post, and see it as blocks before you save. Also fixes edits lost from the Text tab.

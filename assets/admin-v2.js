@@ -284,6 +284,11 @@
 		var googleField = qs('#dtpost_google_link');
 		if (googleField) googleField.addEventListener('input', updateCta);
 
+		/* Sent from the Google Docs add-on (1.5.12): the link is already filled
+		   in, so open its tab. The import still waits for the button. */
+		var googleTab = qs('#dtpost-tab-google');
+		if (googleTab && googleField && googleField.hasAttribute('data-from-addon')) googleTab.click();
+
 		var imgTabs = qsa('#dtpost-img-tabs .dtpost-source-tab');
 		imgTabs.forEach(function(tab) {
 			tab.addEventListener('click', function() {
